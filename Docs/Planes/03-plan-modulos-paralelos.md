@@ -53,11 +53,11 @@ Objetivo: cambiar ubicación física con confirmación individual del destino.
 
 ### 2.1 Contratos propuestos
 
-- [ ] `GET /movimientos-internos?estado=&origenId=&destinoId=&usuarioPendiente=`
-- [ ] `GET /movimientos-internos/:id`
-- [ ] `POST /movimientos-internos`
-- [ ] `POST /movimientos-internos/:id/confirmaciones`
-- [ ] `POST /movimientos-internos/:id/novedades/:detalleId/resolver`
+- [x] `GET /movimientos-internos?estado=&origenId=&destinoId=&usuarioPendiente=`
+- [x] `GET /movimientos-internos/:id`
+- [x] `POST /movimientos-internos`
+- [x] `POST /movimientos-internos/:id/confirmaciones`
+- [x] `POST /movimientos-internos/:id/novedades/:detalleId/resolver`
 - [ ] `POST /movimientos-internos/:id/cancelar` solo si la regla se acuerda y ningún detalle fue aplicado.
 
 ### 2.2 DTOs
@@ -80,11 +80,11 @@ Objetivo: cambiar ubicación física con confirmación individual del destino.
 
 ### 2.4 Implementación
 
-- [ ] Modelar cabecera, detalles, confirmaciones y resoluciones.
+- [x] Modelar cabecera, detalles, confirmaciones y resoluciones.
 - [ ] Validar permisos por cada origen, no solo por la cabecera.
 - [ ] Iniciar tránsito mediante el servicio del Núcleo.
-- [ ] Confirmar cada detalle en transacción independiente y segura.
-- [ ] Calcular estado agregado sin ocultar estados individuales.
+- [x] Confirmar cada detalle en transacción independiente y segura.
+- [x] Calcular estado agregado sin ocultar estados individuales.
 - [ ] Emitir notificación al destino, al origen cuando haya novedad y a participantes al cerrar.
 - [ ] Auditar creación, confirmación y resolución.
 
@@ -107,20 +107,20 @@ Objetivo: establecer un kardex confiable con presentaciones y unidades normaliza
 
 ### 3.1 Contratos propuestos
 
-- [ ] `GET /bodega/insumos?buscar=&categoria=&nivel=`
-- [ ] `GET /bodega/insumos/:id`
-- [ ] `POST /bodega/insumos`
-- [ ] `PATCH /bodega/insumos/:id`
-- [ ] `GET /bodega/categorias`
-- [ ] `GET /bodega/insumos/:id/kardex`
+- [x] `GET /bodega/insumos?buscar=&categoria=&nivel=`
+- [x] `GET /bodega/insumos/:id`
+- [x] `POST /bodega/insumos`
+- [x] `PATCH /bodega/insumos/:id`
+- [x] `GET /bodega/categorias`
+- [x] `GET /bodega/insumos/:id/kardex`
 
 ### 3.2 Modelo
 
-- [ ] Insumo/variante con categoría existente, nombre, marca, presentación y factor de unidades.
-- [ ] Existencia en presentaciones cerradas y unidades sueltas.
-- [ ] Inventario inicial normalizado vigente.
-- [ ] Movimiento de bodega inmutable con tipo, cantidades, saldo y actor.
-- [ ] Precisión numérica acordada; evitar `float` para cantidades que exigen exactitud.
+- [x] Insumo/variante con categoría existente, nombre, marca, presentación y factor de unidades.
+- [x] Existencia en presentaciones cerradas y unidades sueltas.
+- [x] Inventario inicial normalizado vigente.
+- [x] Movimiento de bodega inmutable con tipo, cantidades, saldo y actor.
+- [x] Precisión numérica acordada; evitar `float` para cantidades que exigen exactitud.
 
 ### 3.3 Reglas y servicio
 
@@ -148,30 +148,30 @@ Objetivo: cambiar profesor responsable mediante documento firmado y aplicación 
 
 ### 4.1 Contratos propuestos
 
-- [ ] `GET /traspasos-responsabilidad?estado=&profesorId=`
-- [ ] `GET /traspasos-responsabilidad/:id`
-- [ ] `POST /traspasos-responsabilidad`
-- [ ] `POST /traspasos-responsabilidad/:id/generar-documento`
-- [ ] `POST /traspasos-responsabilidad/:id/documento-firmado`
-- [ ] `POST /traspasos-responsabilidad/:id/aplicar`
+- [x] `GET /traspasos-responsabilidad?estado=&profesorId=`
+- [x] `GET /traspasos-responsabilidad/:id`
+- [x] `POST /traspasos-responsabilidad`
+- [x] `POST /traspasos-responsabilidad/:id/generar-documento`
+- [x] `POST /traspasos-responsabilidad/:id/documento-firmado`
+- [x] `POST /traspasos-responsabilidad/:id/aplicar`
 
 ### 4.2 Reglas
 
-- [ ] Identificar profesor que entrega y profesor que recibe, aunque ninguno sea usuario Cosmos.
-- [ ] Permitir elementos de múltiples ubicaciones.
-- [ ] No cambiar ubicación física.
-- [ ] Mantener responsable actual y propuesta por separado mientras esté pendiente.
-- [ ] Aplicar solo después de evidencia firmada válida.
-- [ ] Aplicar todos los elementos o ninguno.
-- [ ] Mantener pendiente sin vencimiento.
+- [x] Identificar profesor que entrega y profesor que recibe, aunque ninguno sea usuario Cosmos.
+- [x] Permitir elementos de múltiples ubicaciones.
+- [x] No cambiar ubicación física.
+- [x] Mantener responsable actual y propuesta por separado mientras esté pendiente.
+- [x] Aplicar solo después de evidencia firmada válida.
+- [x] Aplicar todos los elementos o ninguno.
+- [x] Mantener pendiente sin vencimiento.
 - [ ] La fecha efectiva firmada prevalece sobre instantáneas oficiales anteriores.
 
 ### 4.3 Implementación y pruebas
 
-- [ ] Modelar cabecera, detalles, documento generado, evidencia firmada y aplicación.
+- [x] Modelar cabecera, detalles, documento generado, evidencia firmada y aplicación.
 - [ ] Generar DTO para plantilla Word y coordinar con Plataforma.
-- [ ] Validar nuevamente todos los elementos antes de aplicar.
-- [ ] Ejecutar el cambio de responsabilidades en una transacción.
+- [x] Validar nuevamente todos los elementos antes de aplicar.
+- [x] Ejecutar el cambio de responsabilidades en una transacción.
 - [ ] Auditar valores anteriores/nuevos y notificar a usuarios relacionados.
 - [ ] Probar que un error en un elemento revierta el lote completo.
 - [ ] Probar doble envío del documento firmado sin doble aplicación.
@@ -186,22 +186,22 @@ Objetivo: registrar todas las modificaciones de existencia con matemáticas repr
 
 ### 5.1 Contratos propuestos
 
-- [ ] `POST /bodega/insumos/:id/aperturas`
-- [ ] `POST /bodega/insumos/:id/reabastecimientos`
-- [ ] `POST /bodega/insumos/:id/ajustes`
-- [ ] `GET /bodega/insumos/:id/nivel`
-- [ ] `GET /bodega/alertas-categoria`
+- [x] `POST /bodega/insumos/:id/aperturas`
+- [x] `POST /bodega/insumos/:id/reabastecimientos`
+- [x] `POST /bodega/insumos/:id/ajustes`
+- [x] `GET /bodega/insumos/:id/nivel`
+- [x] `GET /bodega/alertas-categoria`
 
 ### 5.2 Reglas
 
-- [ ] Abrir una presentación resta una cerrada y suma su factor a unidades sueltas sin alterar el total normalizado.
-- [ ] Reabastecer suma lo recibido al saldo anterior.
-- [ ] Después del reabastecimiento, el total resultante es el nuevo inventario inicial.
+- [x] Abrir una presentación resta una cerrada y suma su factor a unidades sueltas sin alterar el total normalizado.
+- [x] Reabastecer suma lo recibido al saldo anterior.
+- [x] Después del reabastecimiento, el total resultante es el nuevo inventario inicial.
 - [ ] Ajustar exige motivo, observación, saldo anterior y saldo nuevo.
-- [ ] Disponible: porcentaje mayor o igual a 70%.
-- [ ] Bajo: porcentaje mayor o igual a 30% y menor a 70%.
-- [ ] Crítico: porcentaje mayor a 0% y menor a 30%.
-- [ ] Agotado: 0%.
+- [x] Disponible: porcentaje mayor o igual a 70%.
+- [x] Bajo: porcentaje mayor o igual a 30% y menor a 70%.
+- [x] Crítico: porcentaje mayor a 0% y menor a 30%.
+- [x] Agotado: 0%.
 - [ ] La recomendación se calcula con el total normalizado de la categoría, no con una marca aislada.
 
 ### 5.3 Pruebas
@@ -223,11 +223,11 @@ Objetivo: retirar elementos del inventario activo con formato, autorización y e
 ### 6.1 Contratos propuestos
 
 - [ ] `GET /bajas?estado=&desde=&hasta=`
-- [ ] `GET /bajas/:id`
-- [ ] `POST /bajas`
-- [ ] `POST /bajas/:id/generar-documento`
-- [ ] `POST /bajas/:id/evidencias`
-- [ ] `POST /bajas/:id/aplicar`
+- [x] `GET /bajas/:id`
+- [x] `POST /bajas`
+- [x] `POST /bajas/:id/generar-documento`
+- [x] `POST /bajas/:id/evidencias`
+- [x] `POST /bajas/:id/aplicar`
 
 ### 6.2 Reglas e implementación
 
@@ -235,7 +235,7 @@ Objetivo: retirar elementos del inventario activo con formato, autorización y e
 - [ ] Mantener los elementos vigentes hasta confirmación autorizada y evidencia.
 - [ ] Aplicar baja mediante servicio del Núcleo.
 - [ ] Excluir de vistas activas sin eliminar elemento, historia o documentos.
-- [ ] Evitar doble aplicación.
+- [x] Evitar doble aplicación.
 - [ ] Registrar actor, fecha, motivo, evidencia y valores anteriores.
 - [ ] Probar baja de múltiples elementos y fallo transaccional.
 
@@ -250,20 +250,20 @@ Objetivo: registrar qué se solicitó, qué se entregó y quién recibió.
 ### 7.1 Contratos propuestos
 
 - [ ] `GET /bodega/entregas?desde=&hasta=&receptor=&insumoId=`
-- [ ] `GET /bodega/entregas/:id`
-- [ ] `POST /bodega/entregas`
-- [ ] `POST /bodega/entregas/:id/confirmar`
+- [x] `GET /bodega/entregas/:id`
+- [x] `POST /bodega/entregas`
+- [x] `POST /bodega/entregas/:id/confirmar`
 
 ### 7.2 DTOs y reglas
 
-- [ ] Registrar cantidad solicitada y entregada por detalle.
-- [ ] Descontar únicamente cantidad efectivamente entregada.
-- [ ] Permitir receptor usuario Cosmos o persona externa.
+- [x] Registrar cantidad solicitada y entregada por detalle.
+- [x] Descontar únicamente cantidad efectivamente entregada.
+- [x] Permitir receptor usuario Cosmos o persona externa.
 - [ ] Exigir nombre del externo; identificación, dependencia y contacto opcionales.
-- [ ] Registrar entrega completa o con novedad.
-- [ ] Exigir observación cuando exista novedad.
-- [ ] No iniciar flujo posterior de resolución por la novedad.
-- [ ] Rechazar la operación completa antes de descontar si cualquier detalle supera el saldo disponible.
+- [x] Registrar entrega completa o con novedad.
+- [x] Exigir observación cuando exista novedad.
+- [x] No iniciar flujo posterior de resolución por la novedad.
+- [x] Rechazar la operación completa antes de descontar si cualquier detalle supera el saldo disponible.
 
 ### 7.3 Implementación y pruebas
 
@@ -285,12 +285,12 @@ Criterio de cierre: una entrega identifica nominalmente al receptor y el kardex 
 - [ ] Integrar permisos por origen/destino con usuarios Cosmos.
 - [ ] Integrar plantillas Word de traspaso y formato de baja.
 - [ ] Integrar alertas y notificaciones individuales.
-- [ ] Publicar resúmenes de movimientos en tránsito, novedades y traspasos pendientes.
+- [x] Publicar resúmenes de movimientos en tránsito, novedades y traspasos pendientes.
 
 ### Línea B
 
 - [ ] Integrar importación inicial de bodega mediante el staging de Plataforma.
-- [ ] Publicar existencias, kardex, entregas y alertas por categoría.
+- [x] Publicar existencias, kardex, entregas y alertas por categoría.
 - [ ] Validar saldos de apertura con el archivo real.
 - [ ] Integrar permisos específicos de consulta, ingreso, entrega y ajuste.
 

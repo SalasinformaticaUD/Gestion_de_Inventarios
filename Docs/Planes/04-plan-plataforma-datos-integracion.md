@@ -10,7 +10,7 @@ Este frente desbloquea a los demás, pero no es dueño de todas sus reglas. Plat
 
 ## 0. Reglas del frente
 
-- [ ] Mantener una sola aplicación backend desplegable con módulos y dependencias explícitas.
+- [x] Mantener una sola aplicación backend desplegable con módulos y dependencias explícitas.
 - [ ] No conectar módulos directamente a bases ajenas ni compartir tablas mediante accesos informales.
 - [ ] Integrarse con la autenticación y permisos de Cosmos; no crear un sistema de usuarios paralelo.
 - [ ] Proteger secretos, tokens, archivos y datos personales.
@@ -30,29 +30,29 @@ Objetivo: dejar una API consistente para el trabajo paralelo.
 
 ### 1.1 Proyecto y configuración
 
-- [ ] Crear o ajustar proyecto NestJS con TypeScript.
-- [ ] Configurar `@nestjs/config` y validación de variables.
-- [ ] Crear `.env.example` sin secretos.
-- [ ] Definir al menos `DATABASE_URL`, `PORT`, `FRONTEND_URL`, configuración JWT Cosmos, almacenamiento y límites de archivos.
-- [ ] Configurar CORS restringido al frontend de Cosmos.
-- [ ] Definir prefijo y versionado de API.
-- [ ] Crear `GET /health` con salud de proceso y dependencias esenciales.
+- [x] Crear o ajustar proyecto NestJS con TypeScript.
+- [x] Configurar `@nestjs/config` y validación de variables.
+- [x] Crear `.env.example` sin secretos.
+- [ ] Definir al menos `DATABASE_URL`, `PORT`, `FRONTEND_URL`, configuración JWT Cosmos, almacenamiento y límites de archivos (variables disponibles; falta el contrato JWT de Cosmos).
+- [ ] Configurar CORS restringido al frontend de Cosmos (restricción por `FRONTEND_URL` implementada; falta confirmar el origen real).
+- [x] Definir prefijo y versionado de API (`/api/v1`).
+- [x] Crear `GET /api/v1/health` con salud de proceso y PostgreSQL.
 
 ### 1.2 Convenciones HTTP
 
-- [ ] Configurar `ValidationPipe` con transformación y lista blanca.
-- [ ] Crear formato uniforme de error con código, mensaje, detalles y correlación.
-- [ ] Acordar respuesta, paginación, orden y filtros.
-- [ ] Acordar representación de fechas, zonas horarias, enums y cantidades.
-- [ ] Documentar 400, 401, 403, 404, 409, 422 y 500.
-- [ ] Generar documentación OpenAPI o contrato equivalente.
+- [x] Configurar `ValidationPipe` con transformación y lista blanca para DTO de clases nuevos.
+- [x] Crear formato uniforme de error con código, mensaje, detalles y correlación.
+- [ ] Acordar respuesta, paginación, orden y filtros (convención propuesta a partir de Núcleo; falta acuerdo entre frentes).
+- [ ] Acordar representación de fechas, zonas horarias, enums y cantidades (convención documentada; falta acuerdo entre frentes).
+- [x] Documentar 400, 401, 403, 404, 409, 422 y 500.
+- [x] Generar documentación OpenAPI o contrato equivalente.
 
 ### 1.3 Monolito modular
 
-- [ ] Crear estructura de módulos de dominio aprobada.
-- [ ] Definir módulos compartidos mínimos sin crear un contenedor genérico de toda la lógica.
-- [ ] Prohibir importaciones directas de repositorios Prisma pertenecientes a otro módulo.
-- [ ] Definir interfaces de servicios internos y reglas para evitar ciclos.
+- [ ] Crear estructura de módulos de dominio aprobada (estructura inicial disponible; falta validación de los otros frentes).
+- [x] Definir módulos compartidos mínimos sin crear un contenedor genérico de toda la lógica.
+- [x] Prohibir importaciones directas de repositorios Prisma pertenecientes a otro módulo (lint comprueba imports, exports, `import()` y `require()` con rutas literales; prueba negativa incluida).
+- [ ] Definir interfaces de servicios internos y reglas para evitar ciclos (reglas y comprobación entre módulos disponibles; faltan contratos para los demás módulos).
 
 Criterio de cierre: cualquier frente puede crear un módulo que herede configuración, validaciones, errores y documentación comunes.
 
@@ -62,16 +62,24 @@ Criterio de cierre: cualquier frente puede crear un módulo que herede configura
 
 Objetivo: centralizar persistencia y migraciones.
 
-- [ ] Crear `PrismaModule` y `PrismaService`.
-- [ ] Configurar conexión, cierre ordenado y cliente generado.
-- [ ] Definir convención de nombres, UUIDs, timestamps y vigencia temporal.
-- [ ] Preparar migraciones reproducibles desde una base vacía.
-- [ ] Crear seed mínimo de permisos del módulo, tipos y datos técnicos necesarios.
-- [ ] Acordar índices iniciales para placa, ubicación, responsable, trabajos, notificaciones y kardex.
-- [ ] Definir patrón de transacciones que permita operaciones entre módulos mediante servicios de aplicación.
-- [ ] Crear pruebas de conexión, migración y rollback.
+- [x] Crear la base de datos `gestion_de_inventarios` en PostgreSQL.
+- [x] Crear `PrismaModule` y `PrismaService`.
+- [x] Configurar conexión mediante `DATABASE_URL`, cierre ordenado y cliente generado.
+- [x] Aplicar la migración inicial de Prisma `20261021000000_nucleo_activos_integridad` (migración N.º 1).
+- [x] Definir convención inicial de nombres, UUIDs, timestamps y vigencia temporal.
+- [x] Preparar migraciones reproducibles desde un esquema vacío y comprobarlas con `npm run verify:migrations`.
+- [ ] Crear seed mínimo de permisos del módulo, tipos y datos técnicos necesarios (catálogo de 20 permisos creado; falta confirmar tipos y datos técnicos con Cosmos y los módulos).
+- [ ] Acordar índices iniciales para placa, ubicación, responsable, trabajos, notificaciones y kardex (ya existen índices técnicos para todos; falta validarlos con los frentes).
+- [x] Definir patrón de transacciones que permita operaciones entre módulos mediante servicios de aplicación (Movimientos usa `ActivosApi` con el mismo cliente; verificado en PostgreSQL temporal).
+- [x] Crear pruebas de conexión, migración y rollback (incluye respaldo y restauración de un esquema temporal tras un cambio posterior).
 
 Criterio de cierre: los módulos usan una única infraestructura Prisma sin crear clientes o conexiones propias.
+
+Verificación del 26/10/2026: `npx prisma migrate status` conectó a la base `gestion_de_inventarios` en PostgreSQL e informó que las cuatro migraciones existentes están aplicadas y que el esquema está actualizado. La ejecución desde un esquema vacío también pasó; la prueba de reversión operativa permanece pendiente.
+
+Avance de Semana 1 del 26/10/2026: compilación, lint, 64 pruebas unitarias y 24 e2e exitosas; `npm run verify:migrations` aplicó cuatro migraciones en un esquema temporal vacío, verificó el seed idempotente de 20 permisos y comprobó rollback transaccional. La migración del catálogo y el seed también se aplicaron a `gestion_de_inventarios`. Contratos y decisiones iniciales en `Docs/Contratos/01-plataforma-semana-1.md`. Siguen pendientes los acuerdos con los frentes y Cosmos, los índices de modelos futuros y la prueba operativa de reversión de un despliegue.
+
+Actualización del 27/10/2026: se verificó una operación real entre Movimientos y Activos sobre PostgreSQL temporal (`npm run verify:platform-transactions`), se amplió y probó el lint de límites entre módulos, y `npm run verify:restore` restauró un respaldo de un esquema temporal después de introducir un cambio. El respaldo de la base configurada se guardó en `.temp/` antes de aplicar las migraciones 7 a 14; `prisma migrate status` confirmó las 14 migraciones. La restauración comprobada fue de un esquema de prueba, no de la base operativa completa.
 
 ---
 
@@ -118,13 +126,13 @@ Objetivo: almacenar de forma segura originales, fotografías, firmas y documento
 
 ### 4.1 Servicio común
 
-- [ ] Definir interfaz de almacenamiento independiente del proveedor físico.
-- [ ] Generar identificadores no predecibles y rutas lógicas por tipo de recurso.
-- [ ] Guardar nombre original, MIME detectado, tamaño, huella, autor y fecha.
-- [ ] Validar extensión, firma de contenido, tamaño y malware según infraestructura disponible.
-- [ ] Evitar ejecución y acceso directo no autorizado.
-- [ ] Implementar descarga autorizada y, cuando aplique, URL temporal.
-- [ ] Definir retención, respaldo y restauración.
+- [x] Definir interfaz de almacenamiento independiente del proveedor físico.
+- [x] Generar identificadores no predecibles y rutas lógicas por tipo de recurso.
+- [x] Guardar nombre original, MIME detectado, tamaño, huella, autor y fecha.
+- [ ] Validar extensión, firma de contenido, tamaño y malware según infraestructura disponible (las tres primeras verificaciones existen; falta escáner de malware).
+- [ ] Evitar ejecución y acceso directo no autorizado (almacenamiento no expuesto por la API; falta validar aislamiento del proveedor y despliegue).
+- [ ] Implementar descarga autorizada y, cuando aplique, URL temporal (lectura interna denegada por defecto; falta política Cosmos y ruta HTTP).
+- [ ] Definir retención, respaldo y restauración (respaldo conjunto y restauración probados en esquema temporal; faltan plazos institucionales de retención y una prueba operativa completa).
 
 ### 4.2 Casos cubiertos
 
@@ -136,10 +144,10 @@ Objetivo: almacenar de forma segura originales, fotografías, firmas y documento
 
 ### 4.3 Pruebas
 
-- [ ] Tipo permitido y rechazado.
-- [ ] Doble archivo con la misma huella.
-- [ ] Descarga con y sin permiso.
-- [ ] Archivo ausente o almacenamiento temporalmente fallido.
+- [x] Tipo permitido y rechazado.
+- [x] Doble archivo con la misma huella.
+- [ ] Descarga con y sin permiso (lectura interna probada; falta endpoint protegido por Cosmos).
+- [x] Archivo ausente o almacenamiento temporalmente fallido.
 
 Criterio de cierre: ningún módulo necesita conocer rutas físicas ni implementar cargas por su cuenta.
 
@@ -151,21 +159,25 @@ Objetivo: reconstruir operaciones críticas y diagnosticar fallos.
 
 ### 5.1 Auditoría
 
-- [ ] Crear servicio para actor, acción, entidad, identificador, valores anterior/nuevo, fuente, fecha y correlación.
-- [ ] Sanitizar tokens, secretos y binarios.
-- [ ] Definir acciones estándar: CREATE, UPDATE, VERIFY, IMPORT, CONSOLIDATE, MOVE, CONFIRM, RESOLVE, TRANSFER, APPLY, DISCHARGE, RESTOCK, OPEN, DELIVER, ADJUST, EXPORT y PERMISSION_CHANGE.
+- [x] Crear servicio para actor, acción, entidad, identificador, valores anterior/nuevo, fuente, fecha y correlación.
+- [x] Sanitizar tokens, secretos y binarios.
+- [x] Definir acciones estándar: CREATE, UPDATE, VERIFY, IMPORT, CONSOLIDATE, MOVE, CONFIRM, RESOLVE, TRANSFER, APPLY, DISCHARGE, RESTOCK, OPEN, DELIVER, ADJUST, EXPORT y PERMISSION_CHANGE.
 - [ ] Exponer `GET /auditoria` con filtros y permiso global de solo lectura.
 - [ ] Impedir update/delete desde API y UI.
 
 ### 5.2 Observabilidad
 
-- [ ] Generar identificador de correlación por solicitud y trabajo.
-- [ ] Registrar errores estructurados, duración, usuario técnico y módulo.
+- [x] Generar identificador de correlación por solicitud y trabajo (se propaga al encolar desde HTTP y se genera UUID fuera de una solicitud; probado en PostgreSQL).
+- [ ] Registrar errores estructurados, duración, usuario técnico y módulo (errores y duración cubiertos; falta identidad técnica de Cosmos).
 - [ ] Medir tiempos de importación, exportación y consultas críticas.
-- [ ] Definir logs sin datos personales o contenido de archivos innecesario.
+- [x] Definir logs sin datos personales o contenido de archivos innecesario.
 - [ ] Preparar alertas técnicas para trabajos fallidos y dependencias no disponibles.
 
 Criterio de cierre: una operación crítica puede rastrearse desde la solicitud hasta el cambio de datos y el archivo resultante.
+
+Avance del 26/10/2026: almacenamiento y auditoría compartidos implementados, con seis migraciones aplicadas. Compilación, lint, 70 pruebas unitarias y 25 e2e exitosas; la inmutabilidad de auditoría se verificó en PostgreSQL. Detalle y límites en `Docs/Contratos/02-plataforma-semana-2.md`. La autorización Cosmos, el escáner de malware y la conexión de los flujos de Núcleo permanecen pendientes.
+
+Avance del 27/10/2026: `backup:platform` respalda PostgreSQL y archivos referenciados bajo una ventana sin escrituras; verifica cada huella antes de copiar. `verify:restore` restauró conjuntamente un esquema temporal y su archivo, y verificó la huella recuperada. Se completó y probó la correlación por solicitud y trabajo. Siguen abiertas la definición institucional de retención y las rutas protegidas por Cosmos.
 
 ---
 
@@ -175,10 +187,10 @@ Objetivo: ofrecer un mecanismo común sin mezclar condición vigente con evento 
 
 ### 6.1 Modelo
 
-- [ ] `Alerta`: condición accionable, severidad, recurso, responsable/ámbito, estado y resolución.
-- [ ] `Notificacion`: evento para usuario o audiencia, fecha, lectura y enlace de contexto.
-- [ ] Evitar duplicados mediante clave de condición/evento idempotente.
-- [ ] Mantener historial aunque una notificación se marque leída.
+- [x] `Alerta`: condición accionable, severidad, recurso, responsable/ámbito, estado y resolución.
+- [x] `Notificacion`: evento para usuario o audiencia, fecha, lectura y enlace de contexto.
+- [x] Evitar duplicados mediante clave de condición/evento idempotente.
+- [x] Mantener historial aunque una notificación se marque leída.
 
 ### 6.2 Contratos propuestos
 
@@ -190,7 +202,7 @@ Objetivo: ofrecer un mecanismo común sin mezclar condición vigente con evento 
 
 ### 6.3 Integración
 
-- [ ] Publicar interfaz para que cada módulo cree, actualice o resuelva condiciones.
+- [x] Publicar interfaz para que cada módulo cree, actualice o resuelva condiciones (servicio interno exportado y probado en PostgreSQL).
 - [ ] Dirigir movimiento al destino y novedad al origen.
 - [ ] Dirigir stock a usuarios de bodega.
 - [ ] Dirigir conflictos y datos pendientes a usuarios con ámbito aplicable.
@@ -198,23 +210,29 @@ Objetivo: ofrecer un mecanismo común sin mezclar condición vigente con evento 
 
 Criterio de cierre: frontend obtiene bandejas personalizadas y cada aviso explica la acción o evento con enlace al contexto.
 
+Avance del 27/10/2026: `NotificacionesService` publica eventos idempotentes, lista por destinatario o audiencia y registra lectura individual sin eliminar eventos. La migración `20261027070000_notificaciones` se aplicó y se probó con PostgreSQL temporal. No se exponen todavía rutas HTTP: su filtrado por usuario y audiencia necesita identidad y ámbitos confiables de Cosmos.
+
 ---
 
 ## 7. Semanas 3 y 4 - Motor de trabajos asíncronos
 
 Objetivo: controlar procesos largos sin bloquear la solicitud HTTP.
 
-- [ ] Modelar trabajo con tipo, parámetros seguros, estado, progreso, intentos, error, resultado, autor y correlación.
-- [ ] Estados mínimos: Pendiente, Procesando, Completado, Fallido y Cancelado cuando sea seguro.
-- [ ] Implementar ejecución dentro del mismo despliegue con persistencia de estado.
+- [x] Modelar trabajo con tipo, parámetros seguros, estado, progreso, intentos, error, resultado, autor y correlación (migración `20261027080000_trabajos_persistentes`).
+- [x] Estados mínimos: Pendiente, Procesando, Completado, Fallido y Cancelado cuando sea seguro.
+- [x] Implementar ejecución dentro del mismo despliegue con persistencia de estado (`JobsWorker` ejecuta manejadores registrados y guarda progreso y finalización; probado en PostgreSQL).
 - [ ] Evitar doble ejecución mediante bloqueo/idempotencia.
 - [ ] Recuperar trabajos interrumpidos de forma segura al reiniciar.
-- [ ] Limitar concurrencia y tamaño para proteger la API.
+- [x] Limitar concurrencia y tamaño para proteger la API (máximo dos trabajos activos por proceso y parámetros JSON de hasta 64 KiB).
 - [ ] Exponer consulta de trabajos propios y descarga autorizada.
 - [ ] Definir retención de resultados y limpieza segura.
 - [ ] Probar reintento, reinicio, fallo parcial y progreso.
 
 Criterio de cierre: importaciones y exportaciones masivas pueden ejecutarse, observarse y reintentarse sin mantener una petición abierta.
+
+Avance del 27/10/2026: se aplicó el modelo persistente de trabajos y se exportó `JobsService`. En PostgreSQL aislado se probaron clave idempotente, reclamo con bloqueo, progreso, reintento, recuperación de lease vencido y cancelación de trabajo pendiente propio. Aún no hay ejecutores registrados, rutas autorizadas ni limpieza de resultados; el criterio de cierre sigue pendiente.
+
+Continuación del 27/10/2026: `JobsWorker` consulta trabajos registrados cada segundo, ejecuta como máximo dos por proceso, renueva el lease y persiste progreso y resultado. Una prueba con manejador real verificó finalización en segundo plano. Todavía faltan manejadores de importación/exportación y protección de efectos externos ante reintentos.
 
 ---
 
