@@ -1,0 +1,31 @@
+import { INestApplication } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { configureApp } from '../../src/configure-app';
+import { AuthModule } from '../../src/platform/auth/auth.module';
+import { CosmosJwtService } from '../../src/platform/auth/cosmos-jwt.service';
+import { PrismaService } from '../../src/prisma/prisma.service';
+import { StorageService } from '../../src/platform/storage/storage.service';
+import { AuditService } from '../../src/platform/audit/audit.service';
+import { AdaptadoresImportacionService } from '../../src/platform/importaciones/adaptadores-importacion.service';
+import { SolicitudesBajaController } from '../../src/modules/activos/migracion/solicitudes-baja.controller';
+import { SolicitudesBajaService } from '../../src/modules/activos/migracion/solicitudes-baja.service';
+import { RevisionBajasService } from '../../src/modules/activos/migracion/revision-bajas.service';
+const id='11111111-1111-4111-8111-111111111111';
+describe('Solicitud baja HTTP (DB/Storage/JWT sustituidos)',()=>{
+ let app:INestApplication;
+ const tx={importacion:{findFirst:jest.fn(async({where})=>where.autorId==='admin'?{id,opciones:{personasLiterales:['Responsable documental']}}:null)},registroImportacion:{findMany:async()=>[],findFirst:async()=>null},elemento:{findMany:async()=>[]},profesorResponsable:{findMany:async()=>[]}};
+ const storage={leerOriginalImportacion:jest.fn().mockRejectedValue(new Error('archivo no disponible'))};
+ beforeAll(async()=>{
+ const m=await Test.createTestingModule({imports:[ConfigModule.forRoot({isGlobal:true,ignoreEnvFile:true}),AuthModule],controllers:[SolicitudesBajaController],providers:[SolicitudesBajaService,RevisionBajasService,{provide:PrismaService,useValue:{$transaction:async(fn:(db:typeof tx)=>unknown)=>fn(tx)}},{provide:StorageService,useValue:storage},{provide:AuditService,useValue:{registrar:jest.fn()}},{provide:AdaptadoresImportacionService,useValue:{registrar:jest.fn()}}]}).overrideProvider(CosmosJwtService).useValue({activo:()=>true,verificar:async(token:string)=>({id:token,administrador:token!=='limitado',permisos:new Set(),aulas:new Set(),bodegas:new Set()})}).compile();
+ app=m.createNestApplication();configureApp(app);await app.init();});
+ afterAll(async()=>app.close());
+ const get=(token='admin')=>request(app.getHttpServer()).get(`/api/v1/solicitudes-historicas/bajas/${id}/preparacion`).auth(token,{type:'bearer'});
+ it('consulta faltantes sin dar baja',async()=>{const r=await get().expect(200);expect(r.body.operacionAplicada).toBe(false);expect(r.body.faltantes).toContain('EVIDENCIA_ENTREGA_Y_VISTO_BUENO');expect(r.body.faltantes).toContain('CONCEPTO_TECNICO_ADJUNTO');});
+ it('limitado no consulta',()=>get('limitado').expect(403));
+ it('administrador ajeno no consulta fuente de otro',()=>get('otro-admin').expect(404));
+ it('limitado no incorpora',()=>request(app.getHttpServer()).post(`/api/v1/solicitudes-historicas/bajas/archivos/${id}`).auth('limitado',{type:'bearer'}).expect(403));
+ it('valida archivo UUID antes de Storage',()=>request(app.getHttpServer()).post('/api/v1/solicitudes-historicas/bajas/archivos/no-uuid').auth('admin',{type:'bearer'}).expect(400));
+ it('JWT obligatorio',()=>request(app.getHttpServer()).get(`/api/v1/solicitudes-historicas/bajas/${id}/preparacion`).expect(401));
+});

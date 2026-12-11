@@ -1,0 +1,22 @@
+[
+  { "codigo": "INVENTARIO_CONSULTAR", "descripcion": "Consultar inventario" },
+  { "codigo": "ELEMENTO_CREAR", "descripcion": "Crear elementos" },
+  { "codigo": "ELEMENTO_EDITAR", "descripcion": "Editar elementos" },
+  { "codigo": "INVENTARIO_VERIFICAR", "descripcion": "Verificar inventario" },
+  { "codigo": "MOVIMIENTO_INICIAR", "descripcion": "Iniciar movimientos" },
+  { "codigo": "MOVIMIENTO_CONFIRMAR", "descripcion": "Confirmar movimientos" },
+  { "codigo": "MOVIMIENTO_RESOLVER", "descripcion": "Resolver novedades de movimiento" },
+  { "codigo": "INVENTARIO_PROFESOR_GESTIONAR", "descripcion": "Gestionar inventarios de profesor" },
+  { "codigo": "DOCUMENTO_LAI_GENERAR", "descripcion": "Generar listados de activos" },
+  { "codigo": "DOCUMENTO_HOJA_VIDA_GENERAR", "descripcion": "Generar hojas de vida" },
+  { "codigo": "DOCUMENTO_TRASPASO_GENERAR", "descripcion": "Generar traspasos" },
+  { "codigo": "DOCUMENTO_BAJA_GENERAR", "descripcion": "Generar documentos de baja" },
+  { "codigo": "TRASPASO_APLICAR", "descripcion": "Aplicar traspasos firmados" },
+  { "codigo": "BAJA_APLICAR", "descripcion": "Aplicar bajas" },
+  { "codigo": "BODEGA_CONSULTAR", "descripcion": "Consultar bodega" },
+  { "codigo": "BODEGA_INGRESAR", "descripcion": "Ingresar existencias de bodega" },
+  { "codigo": "BODEGA_ENTREGAR", "descripcion": "Entregar existencias de bodega" },
+  { "codigo": "BODEGA_AJUSTAR", "descripcion": "Ajustar existencias de bodega" },
+  { "codigo": "AUDITORIA_CONSULTAR", "descripcion": "Consultar auditoría" },
+  { "codigo": "PERMISOS_ADMINISTRAR", "descripcion": "Administrar permisos" }
+]

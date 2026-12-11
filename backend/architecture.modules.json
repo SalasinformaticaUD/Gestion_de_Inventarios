@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "domains": {
+    "activos": {
+      "module": "activos.module.ts",
+      "exports": ["ACTIVOS_API", "SOLICITUDES_HISTORICAS_API"],
+      "contracts": { "contracts/activos-api.ts": ["ACTIVOS_API", "EstadoResponsabilidad", "EstadoUbicacion"], "contracts/solicitudes-historicas-api.ts": ["SOLICITUDES_HISTORICAS_API"] }
+    },
+    "modulos-paralelos": {
+      "module": "modulos-paralelos.module.ts",
+      "exports": ["BODEGA_API", "CONSULTAS_OPERATIVAS_API"],
+      "contracts": { "contracts/modulos-paralelos-api.ts": ["BODEGA_API", "CONSULTAS_OPERATIVAS_API"] }
+    }
+  },
+  "compositionImports": [
+    { "from": "modules/modulos-paralelos/modulos-paralelos.module.ts", "to": "modules/activos/activos.module.ts" }
+  ]
+}

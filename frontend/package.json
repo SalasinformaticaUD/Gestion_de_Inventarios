@@ -1,0 +1,40 @@
+{
+  "name": "gestion-inventarios-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "verify:importacion-bodega": "vitest run src/features/inventarios/api/importacionBodegaApi.test.ts src/features/inventarios/api/mockInventariosApi.test.ts",
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "verify:bodega-lai": "vitest run src/features/inventarios/api/operacionesReales.test.ts src/features/inventarios/api/importacionBodegaApi.test.ts src/features/inventarios/api/mockInventariosApi.test.ts",
+    "verify:documentos-tecnicos": "vitest run src/features/inventarios/api/archivosTecnicosApi.test.ts src/features/inventarios/api/operacionesReales.test.ts",
+    "verify:hojas-vida-aula": "vitest run src/features/inventarios/api/hojasVidaAulaApi.test.ts",
+    "verify:responsables-conciliacion": "vitest run src/features/inventarios/api/responsablesApi.test.ts",
+    "verify:importacion-profesores": "vitest run src/features/inventarios/api/importacionProfesoresApi.test.ts src/features/inventarios/api/responsablesApi.test.ts",
+    "verify:auditoria": "vitest run src/features/inventarios/api/auditoriaApi.test.ts",
+    "verify:mantenimientos": "vitest run src/features/inventarios/api/mantenimientosApi.test.ts",
+    "verify:previsualizacion-lai": "vitest run src/features/inventarios/api/laiPrevisualizacion.test.ts",
+    "verify:inventario-ubicaciones": "vitest run src/features/inventarios/api/activosRealesApi.test.ts",
+    "verify:procedencia-tecnica": "vitest run src/features/inventarios/api/procedenciaTecnica.test.ts",
+    "verify:alertas-notificaciones": "vitest run src/features/inventarios/api/seguimientoRealApi.test.ts",
+    "verify:verificaciones-generaciones": "vitest run src/features/inventarios/api/verificacionesGeneraciones.test.ts src/features/inventarios/api/activosRealesApi.test.ts",
+    "verify:grupos-catalogo": "vitest run src/features/inventarios/api/catalogoGrupos.test.ts src/features/inventarios/api/archivosTecnicosApi.test.ts"
+  },
+  "dependencies": {
+    "docx": "^9.15.2",
+    "next": "^16.4.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.4.6",
+    "typescript": "^5.0.0",
+    "vitest": "^5.1.0"
+  }
+}

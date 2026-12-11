@@ -1,0 +1,17 @@
+{
+  "fuente": "Hojas_Vida_Salas_Informatica.pdf",
+  "rutaOriginalUsuario": "C:\\Users\\ACER\\Downloads\\Inventarios levantamiento\\Hojas_Vida_Salas_Informatica.pdf",
+  "sha256": "9855094617b87057a383f21e937e7c76a256ba75b8094b44c83a01139ff44357",
+  "paginas": 1,
+  "formato": "PDF",
+  "dimensionesPuntos": [
+    792,
+    612
+  ],
+  "versionRenderizador": "GL-PR-002-FR-007-pdf-r2",
+  "aprobacionInstitucional": false,
+  "encabezado": {
+    "origen": "recorte estático de la referencia, sin datos del equipo",
+    "sha256": "f85cffc26e802ee60d025c350c556bd71ba6c0fa459dd09e76a0f10d0d2a0638"
+  }
+}

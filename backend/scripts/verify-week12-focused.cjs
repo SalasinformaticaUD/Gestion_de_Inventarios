@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+const { validateEnvironment } = require('../dist/config/environment');
+const { CosmosJwtGuard } = require('../dist/platform/auth/cosmos-jwt.guard');
+const { CosmosJwtService } = require('../dist/platform/auth/cosmos-jwt.service');
+const { PermisosGuard } = require('../dist/platform/auth/permisos.guard');
+const { AutorizacionCosmosService } = require('../dist/platform/auth/autorizacion-cosmos.service');
+const { enteroPositivo } = require('../dist/platform/pagination');
+async function main() {
+  const base = { DATABASE_URL: 'postgresql://control:control@localhost/control_test' };
+  for (const FRONTEND_URL of ['https://u:p@cosmos.example', 'https://cosmos.example?token=x', 'https://cosmos.example/#x', 'https://cosmos.example/path']) assert.throws(() => validateEnvironment({ ...base, FRONTEND_URL }));
+  assert.equal(validateEnvironment({ ...base, FRONTEND_URL: 'https://cosmos.example/' }).FRONTEND_URL, 'https://cosmos.example');
+  assert.throws(() => validateEnvironment({ ...base, NODE_ENV: 'production' }));
+  assert.throws(() => validateEnvironment({ ...base, COSMOS_JWT_JWKS_URL: 'file:///control' }));
+  const context = request => ({ switchToHttp: () => ({ getRequest: () => request }), getHandler: () => main, getClass: () => Object });
+  const guard = new CosmosJwtGuard({ activo: () => true, verificar: async () => { throw Object.assign(new Error('invalid'), { status: 401 }); } });
+  for (const authorization of [undefined, ['Bearer x'], 4, '', 'Bearer ', 'Basic x', 'Bearer x y']) await assert.rejects(() => guard.canActivate(context({ headers: { authorization } })), e => e.getStatus() === 401);
+  const jwt = new CosmosJwtService({ get: () => undefined });
+  await assert.rejects(() => jwt.verificar('invalido'), e => e.getStatus() === 401);
+  const user = { id: 'lector', administrador: false, permisos: new Set(['INVENTARIO_CONSULTAR']), aulas: new Set(['aula-1']), bodegas: new Set() };
+  const permisos = new PermisosGuard({ getAllAndOverride: () => ['ELEMENTO_EDITAR'] }, { activo: () => true });
+  assert.throws(() => permisos.canActivate(context({ usuarioCosmos: user })), e => e.getStatus() === 403);
+  const auth = new AutorizacionCosmosService();
+  auth.exigirAulas(user, ['aula-1']);
+  assert.throws(() => auth.exigirAulas(user, ['aula-2']), e => e.getStatus() === 403);
+  assert.throws(() => auth.exigirActor(user, 'otro'), e => e.getStatus() === 403);
+  for (const valor of ['0', '-1', '1.5', '101', ['2']]) assert.throws(() => enteroPositivo(valor, 'tamano', 25));
+  assert.equal(enteroPositivo('100', 'tamano', 25), 100);
+  console.log('Correcto: configuración, cabeceras inválidas, auth sin configurar, permiso/ámbito/actor y paginación. Sin PostgreSQL ni JWKS oficial.');
+}
+main().catch(e => { console.error(e); process.exitCode = 1; });

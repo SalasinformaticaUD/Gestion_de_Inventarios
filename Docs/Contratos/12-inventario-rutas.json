@@ -1,0 +1,1508 @@
+[
+  {
+    "controlador": "AppController",
+    "metodo": "GET",
+    "ruta": "/api/v1/",
+    "ambito": "PUBLICO_TECNICO",
+    "guards": [],
+    "permisos": []
+  },
+  {
+    "controlador": "AlertasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/alertas",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "AlertasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/alertas/:id/resolver",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ArchivosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/archivos",
+    "ambito": "TIPO_ARCHIVO_AUTOR_RECURSO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ArchivosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/archivos/:id",
+    "ambito": "TIPO_ARCHIVO_AUTOR_RECURSO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "AuditController",
+    "metodo": "GET",
+    "ruta": "/api/v1/auditoria",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "AUDITORIA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BajasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bajas",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BajasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bajas",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "BAJA_APLICAR"
+    ]
+  },
+  {
+    "controlador": "BajasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bajas/:id",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BajasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bajas/:id/aplicar",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "BAJA_APLICAR"
+    ]
+  },
+  {
+    "controlador": "BajasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bajas/:id/evidencias",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "BAJA_APLICAR"
+    ]
+  },
+  {
+    "controlador": "BajasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bajas/:id/generar-documento",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_BAJA_GENERAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/alertas-categoria",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/categorias",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bodega/categorias",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_INGRESAR"
+    ]
+  },
+  {
+    "controlador": "EntregasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/entregas",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "EntregasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bodega/entregas",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_ENTREGAR"
+    ]
+  },
+  {
+    "controlador": "EntregasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/entregas/:id",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "EntregasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bodega/entregas/:id/confirmar",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_ENTREGAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/insumos",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bodega/insumos",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_INGRESAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/insumos/:id",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/bodega/insumos/:id",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_INGRESAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bodega/insumos/:id/ajustes",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_AJUSTAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bodega/insumos/:id/aperturas",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_INGRESAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/insumos/:id/kardex",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/bodega/insumos/:id/nivel",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "BodegaController",
+    "metodo": "POST",
+    "ruta": "/api/v1/bodega/insumos/:id/reabastecimientos",
+    "ambito": "BODEGA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "BodegaAmbitoGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "BODEGA_INGRESAR"
+    ]
+  },
+  {
+    "controlador": "ConciliacionController",
+    "metodo": "GET",
+    "ruta": "/api/v1/conciliacion/conflictos/:id",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ConciliacionController",
+    "metodo": "POST",
+    "ruta": "/api/v1/conciliacion/conflictos/:id/resolver",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ConciliacionController",
+    "metodo": "POST",
+    "ruta": "/api/v1/conciliacion/elementos/:id",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ConciliacionController",
+    "metodo": "POST",
+    "ruta": "/api/v1/conciliacion/inventarios/:inventarioId",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ConciliacionController",
+    "metodo": "GET",
+    "ruta": "/api/v1/conciliacion/pendientes",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "PlantillasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/documentos/administracion/plantillas",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "PlantillasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/documentos/administracion/plantillas",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "PlantillasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/documentos/administracion/plantillas/:id/aprobacion",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "PlantillasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/documentos/administracion/plantillas/:id/descarga",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "PlantillasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/documentos/administracion/plantillas/:id/retirar",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "DocumentosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/documentos/generaciones",
+    "ambito": "TIPO_DOCUMENTO_AUTOR_AULAS",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "DocumentosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/documentos/generaciones/:id",
+    "ambito": "TIPO_DOCUMENTO_AUTOR_AULAS",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "DocumentosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/documentos/generaciones/:id/descarga",
+    "ambito": "TIPO_DOCUMENTO_AUTOR_AULAS",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "DocumentosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/documentos/generaciones/lote",
+    "ambito": "TIPO_DOCUMENTO_AUTOR_AULAS",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "DocumentosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/documentos/paquetes",
+    "ambito": "TIPO_DOCUMENTO_AUTOR_AULAS",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "DocumentosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/documentos/plantillas",
+    "ambito": "TIPO_DOCUMENTO_AUTOR_AULAS",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/elementos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/elementos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_CREAR"
+    ]
+  },
+  {
+    "controlador": "ArchivosEvidenciasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/elementos/:elementoId/evidencias/archivos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "ArchivosEvidenciasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/elementos/:elementoId/evidencias/archivos/:evidenciaId",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "ArchivosEvidenciasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/elementos/:elementoId/evidencias/archivos/:evidenciaId/descarga",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/elementos/:id",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/elementos/:id",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/elementos/:id/evidencias",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/elementos/:id/historial",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "MantenimientosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/elementos/:id/mantenimientos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "MantenimientosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/elementos/:id/mantenimientos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/elementos/:id/observaciones",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "ElementosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/elementos/:id/verificaciones",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_VERIFICAR"
+    ]
+  },
+  {
+    "controlador": "GruposSimilaresController",
+    "metodo": "POST",
+    "ruta": "/api/v1/grupos-similares",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "ArchivosFotografiasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/grupos-similares/:grupoId/fotografias/:fotoId",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "ArchivosFotografiasController",
+    "metodo": "GET",
+    "ruta": "/api/v1/grupos-similares/:grupoId/fotografias/:fotoId/descarga",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "ArchivosFotografiasController",
+    "metodo": "POST",
+    "ruta": "/api/v1/grupos-similares/:grupoId/fotografias/archivos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "GruposSimilaresController",
+    "metodo": "POST",
+    "ruta": "/api/v1/grupos-similares/:id/fotografia",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "HealthController",
+    "metodo": "GET",
+    "ruta": "/api/v1/health",
+    "ambito": "PUBLICO_TECNICO",
+    "guards": [],
+    "permisos": []
+  },
+  {
+    "controlador": "HojasVidaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/hojas-vida/elegibles",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_HOJA_VIDA_GENERAR"
+    ]
+  },
+  {
+    "controlador": "HojasVidaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/hojas-vida/elementos/:elementoId",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_HOJA_VIDA_GENERAR"
+    ]
+  },
+  {
+    "controlador": "HojasVidaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/hojas-vida/elementos/:elementoId/procedencia",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_HOJA_VIDA_GENERAR"
+    ]
+  },
+  {
+    "controlador": "HojasVidaController",
+    "metodo": "GET",
+    "ruta": "/api/v1/hojas-vida/previsualizacion-lote",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_HOJA_VIDA_GENERAR"
+    ]
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/importaciones",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "POST",
+    "ruta": "/api/v1/importaciones",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/importaciones/:id",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "POST",
+    "ruta": "/api/v1/importaciones/:id/consolidar",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "POST",
+    "ruta": "/api/v1/importaciones/:id/decisiones",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "POST",
+    "ruta": "/api/v1/importaciones/:id/procesar",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/importaciones/:id/registros",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionesController",
+    "metodo": "POST",
+    "ruta": "/api/v1/importaciones/:id/registros/:registroId/decision",
+    "ambito": "GLOBAL_AUTOR",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "InventariosProfesoresController",
+    "metodo": "POST",
+    "ruta": "/api/v1/inventarios-profesores",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "InventariosProfesoresController",
+    "metodo": "GET",
+    "ruta": "/api/v1/inventarios-profesores/:id",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "InventariosProfesoresController",
+    "metodo": "GET",
+    "ruta": "/api/v1/inventarios-profesores/:id/filas",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "InventariosProfesoresController",
+    "metodo": "GET",
+    "ruta": "/api/v1/inventarios-profesores/:id/original",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "InventariosProfesoresController",
+    "metodo": "GET",
+    "ruta": "/api/v1/inventarios-profesores/:id/original/descarga",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "InventariosProfesoresController",
+    "metodo": "GET",
+    "ruta": "/api/v1/inventarios-profesores/buscar-placa/:placa",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ImportacionProfesoresController",
+    "metodo": "GET",
+    "ruta": "/api/v1/inventarios-profesores/importaciones/:id/borrador",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ImportacionProfesoresController",
+    "metodo": "POST",
+    "ruta": "/api/v1/inventarios-profesores/importaciones/:id/publicar",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "GeneracionesLaiController",
+    "metodo": "POST",
+    "ruta": "/api/v1/lai/generaciones",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_LAI_GENERAR"
+    ]
+  },
+  {
+    "controlador": "GeneracionesLaiController",
+    "metodo": "GET",
+    "ruta": "/api/v1/lai/generaciones/:id",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_LAI_GENERAR"
+    ]
+  },
+  {
+    "controlador": "GeneracionesLaiController",
+    "metodo": "GET",
+    "ruta": "/api/v1/lai/generaciones/:id/descarga",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_LAI_GENERAR"
+    ]
+  },
+  {
+    "controlador": "LaiController",
+    "metodo": "GET",
+    "ruta": "/api/v1/lai/previsualizacion",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_LAI_GENERAR"
+    ]
+  },
+  {
+    "controlador": "MantenimientosController",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/mantenimientos/:id",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "ELEMENTO_EDITAR"
+    ]
+  },
+  {
+    "controlador": "MantenimientosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/mantenimientos/:id/procedencia",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "MovimientosInternosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/movimientos-internos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "MovimientosInternosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/movimientos-internos",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "MOVIMIENTO_INICIAR"
+    ]
+  },
+  {
+    "controlador": "MovimientosInternosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/movimientos-internos/:id",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "MovimientosInternosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/movimientos-internos/:id/confirmaciones",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "MOVIMIENTO_CONFIRMAR"
+    ]
+  },
+  {
+    "controlador": "MovimientosInternosController",
+    "metodo": "POST",
+    "ruta": "/api/v1/movimientos-internos/:id/novedades/:detalleId/resolver",
+    "ambito": "AULAS_RECURSO",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "ActorActualGuard"
+    ],
+    "permisos": [
+      "MOVIMIENTO_RESOLVER"
+    ]
+  },
+  {
+    "controlador": "NotificacionesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/notificaciones",
+    "ambito": "DESTINATARIO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "NotificacionesController",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/notificaciones/:id/leida",
+    "ambito": "DESTINATARIO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "NotificacionesController",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/notificaciones/leer-todas",
+    "ambito": "DESTINATARIO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "ProfesoresResponsablesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/profesores-responsables",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ProfesoresResponsablesController",
+    "metodo": "POST",
+    "ruta": "/api/v1/profesores-responsables",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ProfesoresResponsablesController",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/profesores-responsables/:id",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ProfesoresResponsablesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/profesores-responsables/:id/elementos",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ProfesoresResponsablesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/profesores-responsables/:id/inventarios",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "ReportesOperativosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/reportes-operativos/bodega",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "BODEGA_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "ReportesOperativosController",
+    "metodo": "GET",
+    "ruta": "/api/v1/reportes-operativos/movimientos",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "SesionController",
+    "metodo": "GET",
+    "ruta": "/api/v1/sesion",
+    "ambito": "IDENTIDAD",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "JobsController",
+    "metodo": "GET",
+    "ruta": "/api/v1/trabajos",
+    "ambito": "AUTOR_TRABAJO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "JobsController",
+    "metodo": "GET",
+    "ruta": "/api/v1/trabajos/:id",
+    "ambito": "AUTOR_TRABAJO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "JobsController",
+    "metodo": "POST",
+    "ruta": "/api/v1/trabajos/:id/cancelar",
+    "ambito": "AUTOR_TRABAJO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "JobsController",
+    "metodo": "GET",
+    "ruta": "/api/v1/trabajos/:id/descarga",
+    "ambito": "AUTOR_TRABAJO",
+    "guards": [
+      "CosmosJwtGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "TraspasosResponsabilidadController",
+    "metodo": "GET",
+    "ruta": "/api/v1/traspasos-responsabilidad",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "TraspasosResponsabilidadController",
+    "metodo": "POST",
+    "ruta": "/api/v1/traspasos-responsabilidad",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "TRASPASO_APLICAR"
+    ]
+  },
+  {
+    "controlador": "TraspasosResponsabilidadController",
+    "metodo": "GET",
+    "ruta": "/api/v1/traspasos-responsabilidad/:id",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_PROFESOR_GESTIONAR"
+    ]
+  },
+  {
+    "controlador": "TraspasosResponsabilidadController",
+    "metodo": "POST",
+    "ruta": "/api/v1/traspasos-responsabilidad/:id/aplicar",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "TRASPASO_APLICAR"
+    ]
+  },
+  {
+    "controlador": "TraspasosResponsabilidadController",
+    "metodo": "POST",
+    "ruta": "/api/v1/traspasos-responsabilidad/:id/documento-firmado",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "TRASPASO_APLICAR"
+    ]
+  },
+  {
+    "controlador": "TraspasosResponsabilidadController",
+    "metodo": "POST",
+    "ruta": "/api/v1/traspasos-responsabilidad/:id/generar-documento",
+    "ambito": "GLOBAL",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": [
+      "DOCUMENTO_TRASPASO_GENERAR"
+    ]
+  },
+  {
+    "controlador": "UbicacionesController",
+    "metodo": "GET",
+    "ruta": "/api/v1/ubicaciones",
+    "ambito": "AULAS_LECTURA_GLOBAL_ESCRITURA",
+    "guards": [
+      "CosmosJwtGuard",
+      "PermisosGuard"
+    ],
+    "permisos": [
+      "INVENTARIO_CONSULTAR"
+    ]
+  },
+  {
+    "controlador": "UbicacionesController",
+    "metodo": "POST",
+    "ruta": "/api/v1/ubicaciones",
+    "ambito": "AULAS_LECTURA_GLOBAL_ESCRITURA",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  },
+  {
+    "controlador": "UbicacionesController",
+    "metodo": "PATCH",
+    "ruta": "/api/v1/ubicaciones/:id",
+    "ambito": "AULAS_LECTURA_GLOBAL_ESCRITURA",
+    "guards": [
+      "CosmosJwtGuard",
+      "AdministradorGlobalGuard"
+    ],
+    "permisos": []
+  }
+]

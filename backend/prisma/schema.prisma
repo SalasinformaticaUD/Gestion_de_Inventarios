@@ -1,0 +1,822 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Catálogo técnico de acciones; Cosmos conserva usuarios y asignaciones.
+model PermisoAplicacion {
+  codigo      String   @id
+  descripcion String
+  creadoEn    DateTime @default(now()) @db.Timestamptz(6)
+}
+
+enum TipoArchivo {
+  IMPORTACION
+  EVIDENCIA
+  FOTOGRAFIA
+  TRASPASO
+  BAJA
+  DOCUMENTO
+  PAQUETE
+}
+
+model ArchivoAlmacenado {
+  antecedentesLaiOriginal AntecedenteLai[] @relation("LaiArchivoOriginal")
+  antecedentesLaiRespaldo AntecedenteLai[] @relation("LaiArchivoRespaldo")
+  id             String      @id @default(uuid()) @db.Uuid
+  tipo           TipoArchivo
+  nombreOriginal String
+  mime           String
+  extension      String
+  tamanoBytes    Int
+  sha256         String      @db.VarChar(64)
+  rutaLogica     String      @unique
+  autorId        String
+  creadoEn       DateTime    @default(now()) @db.Timestamptz(6)
+  trabajosResultado Trabajo[]
+  evidenciasTraspaso TraspasoResponsabilidad[] @relation("EvidenciaTraspaso")
+  evidenciasBaja     Baja[]                    @relation("EvidenciaBaja")
+  fotografiasGrupo   Fotografia[]              @relation("FotografiaArchivo")
+  inventariosOriginales InventarioProfesor[]   @relation("InventarioOriginal")
+  evidenciasElemento Evidencia[] @relation("EvidenciaArchivo")
+  importaciones Importacion[]
+  revisionesSoportePrincipal RevisionSoporteSolicitudHistorica[] @relation("SolicitudSoportePrincipal")
+  revisionesConceptoTecnico RevisionSoporteSolicitudHistorica[] @relation("SolicitudConceptoTecnico")
+  plantillasDocumento PlantillaDocumento[]
+
+  @@index([tipo, creadoEn])
+  @@index([sha256])
+  @@index([autorId, creadoEn])
+}
+
+enum EstadoTrabajo {
+  PENDIENTE
+  PROCESANDO
+  COMPLETADO
+  FALLIDO
+  CANCELADO
+}
+
+model Trabajo {
+  generacionDocumento GeneracionDocumento?
+  id                 String            @id @default(uuid()) @db.Uuid
+  tipo               String
+  parametros         Json
+  estado             EstadoTrabajo     @default(PENDIENTE)
+  progreso           Int               @default(0)
+  intentos           Int               @default(0)
+  maxIntentos        Int               @default(3)
+  errorCodigo        String?
+  resultado          Json?
+  resultadoArchivoId String?           @db.Uuid
+  resultadoArchivo   ArchivoAlmacenado? @relation(fields: [resultadoArchivoId], references: [id], onDelete: Restrict)
+  autorId            String
+  correlationId      String
+  claveIdempotencia  String            @unique
+  leaseToken         String?           @db.Uuid
+  leaseHasta         DateTime?         @db.Timestamptz(6)
+  creadoEn           DateTime          @default(now()) @db.Timestamptz(6)
+  actualizadoEn      DateTime          @updatedAt @db.Timestamptz(6)
+  iniciadoEn         DateTime?         @db.Timestamptz(6)
+  terminadoEn        DateTime?         @db.Timestamptz(6)
+
+  generacionLai GeneracionLai?
+
+  @@index([estado, creadoEn])
+  @@index([autorId, creadoEn])
+  @@index([leaseHasta])
+  @@index([resultadoArchivoId])
+}
+
+model Importacion {
+  id String @id @default(uuid()) @db.Uuid
+  archivoId String @db.Uuid
+  archivo ArchivoAlmacenado @relation(fields: [archivoId], references: [id], onDelete: Restrict)
+  fuente String
+  versionAdaptador String?
+  autorId String
+  estado String @default("RECIBIDA")
+  trabajoId String? @db.Uuid
+  opciones Json
+  resumen Json?
+  creadoEn DateTime @default(now()) @db.Timestamptz(6)
+  actualizadoEn DateTime @updatedAt @db.Timestamptz(6)
+  registros RegistroImportacion[]
+  borradorProfesor BorradorInventarioProfesor?
+  revisionSoporte RevisionSoporteSolicitudHistorica?
+  @@unique([archivoId, fuente, autorId])
+  @@index([autorId, creadoEn])
+  @@index([estado, creadoEn])
+}
+
+model RevisionSoporteSolicitudHistorica {
+  importacionId String @id @db.Uuid
+  importacion Importacion @relation(fields: [importacionId], references: [id], onDelete: Restrict)
+  soporteId String @db.Uuid
+  soporte ArchivoAlmacenado @relation("SolicitudSoportePrincipal", fields: [soporteId], references: [id], onDelete: Restrict)
+  conceptoTecnicoId String? @db.Uuid
+  conceptoTecnico ArchivoAlmacenado? @relation("SolicitudConceptoTecnico", fields: [conceptoTecnicoId], references: [id], onDelete: Restrict)
+  fechaEfectiva DateTime @db.Timestamptz(6)
+  justificacion String
+  confirmadoPor String
+  confirmadoEn DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([soporteId])
+  @@index([conceptoTecnicoId])
+}
+
+model RegistroImportacion {
+  antecedenteLai AntecedenteLai?
+  id String @id @default(uuid()) @db.Uuid
+  importacionId String @db.Uuid
+  importacion Importacion @relation(fields: [importacionId], references: [id], onDelete: Restrict)
+  hoja String
+  fila Int
+  valoresOriginales Json
+  valoresNormalizados Json
+  clasificacion String
+  motivos Json
+  decision String @default("PENDIENTE")
+  decididoPor String?
+  decididoEn DateTime? @db.Timestamptz(6)
+  consolidadoEn DateTime? @db.Timestamptz(6)
+  resultado Json?
+  errorCodigo String?
+  @@unique([importacionId, hoja, fila])
+  @@index([importacionId, clasificacion, decision])
+}
+
+model AlertaCondicion {
+  id              String    @id @default(uuid()) @db.Uuid
+  clave           String    @unique
+  tipo            String
+  severidad       String
+  recursoTipo     String
+  recursoId       String
+  ambito          String
+  estado          String    @default("ABIERTA")
+  detalle         Json?
+  creadaEn        DateTime  @default(now()) @db.Timestamptz(6)
+  actualizadaEn   DateTime  @updatedAt @db.Timestamptz(6)
+  resueltaEn      DateTime? @db.Timestamptz(6)
+  resueltaPor     String?
+
+  @@index([estado, tipo, ambito])
+  @@index([recursoTipo, recursoId])
+}
+
+model Notificacion {
+  id             String                @id @default(uuid()) @db.Uuid
+  clave          String                @unique @db.VarChar(64)
+  tipo           String
+  destinatarioId String?
+  audiencia      String?
+  enlace         String
+  creadoEn       DateTime              @default(now()) @db.Timestamptz(6)
+  lecturas       NotificacionLectura[]
+
+  @@index([destinatarioId, creadoEn])
+  @@index([audiencia, creadoEn])
+}
+
+model NotificacionLectura {
+  notificacionId String       @db.Uuid
+  usuarioId      String
+  leidaEn        DateTime     @default(now()) @db.Timestamptz(6)
+  notificacion   Notificacion @relation(fields: [notificacionId], references: [id], onDelete: Restrict)
+
+  @@id([notificacionId, usuarioId])
+  @@index([usuarioId, leidaEn])
+}
+
+model AuditoriaEvento {
+  id            String   @id @default(uuid()) @db.Uuid
+  actorId       String
+  accion        String
+  entidad       String
+  entidadId     String
+  valoresAntes  Json?
+  valoresDespues Json?
+  fuente        String
+  correlationId String
+  creadoEn      DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([entidad, entidadId, creadoEn])
+  @@index([actorId, creadoEn])
+  @@index([correlationId])
+}
+
+enum EstadoAdministrativo {
+  VIGENTE
+  DADO_DE_BAJA
+}
+
+enum EstadoOperativo {
+  FUNCIONANDO
+  FUNCIONANDO_CON_NOVEDAD
+  DANADO
+  EN_MANTENIMIENTO
+  NO_VERIFICADO
+  NO_REPARABLE
+}
+
+enum EstadoObsolescencia {
+  NO_DETERMINADA
+  NO_OBSOLETO
+  OBSOLETO_FUNCIONAL
+  OBSOLETO_TECNOLOGICO
+  OBSOLETO_FUNCIONAL_Y_TECNOLOGICO
+}
+
+enum EstadoUbicacion {
+  EN_UBICACION
+  EN_TRANSITO
+  CON_NOVEDAD_DE_TRASLADO
+}
+
+enum EstadoResponsabilidad {
+  CONFIRMADO
+  PENDIENTE
+  INCONSISTENCIA
+  SIN_FUNCIONARIO
+}
+
+enum TipoUbicacion {
+  AULA
+  LABORATORIO
+  BODEGA
+  OTRO
+}
+
+model Elemento {
+  antecedentesLai AntecedenteLai[]
+  id                       String                   @id @default(uuid()) @db.Uuid
+  secuenciaHistorial       Int                      @default(0)
+  nombre                   String
+  placa                    String?
+  placaNormalizada         String?
+  datosTecnicos            Json?
+  estadoAdministrativo     EstadoAdministrativo
+  estadoOperativo          EstadoOperativo
+  estadoObsolescencia      EstadoObsolescencia
+  estadoUbicacion          EstadoUbicacion
+  estadoResponsabilidad    EstadoResponsabilidad
+  ubicacionActualId        String?                  @db.Uuid
+  grupoElementosSimilaresId String?                 @db.Uuid
+  vigenteDesde             DateTime                 @default(now()) @db.Timestamptz(6)
+  vigenteHasta             DateTime?                @db.Timestamptz(6)
+  creadoEn                 DateTime                 @default(now()) @db.Timestamptz(6)
+  actualizadoEn            DateTime                 @updatedAt @db.Timestamptz(6)
+  ubicacionActual          Ubicacion?               @relation("UbicacionActual", fields: [ubicacionActualId], references: [id], onDelete: Restrict)
+  grupoElementosSimilares  GrupoElementosSimilares? @relation(fields: [grupoElementosSimilaresId], references: [id], onDelete: SetNull)
+  asignacionesUbicacion    AsignacionUbicacion[]
+  asignacionesResponsable  AsignacionResponsable[]
+  estadosHistoricos        EstadoHistoricoElemento[]
+  registrosHistorial       RegistroHistorialElemento[]
+  observaciones            Observacion[]
+  evidencias               Evidencia[]
+  verificaciones           Verificacion[]
+  hojaVida                 HojaVida?
+  mantenimientos           Mantenimiento[]
+  movimientosInternos      MovimientoInternoDetalle[]
+  traspasos                TraspasoResponsabilidadDetalle[]
+  bajas                    BajaDetalle[]
+
+  @@index([placaNormalizada])
+  @@index([estadoAdministrativo, estadoUbicacion])
+  @@index([ubicacionActualId])
+  @@index([grupoElementosSimilaresId])
+}
+
+model RegistroHistorialElemento {
+  elementoId    String   @db.Uuid
+  secuencia     Int
+  tipo          String
+  eventoId      String   @db.Uuid
+  fechaRegistro DateTime @db.Timestamptz(6)
+  elemento      Elemento @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+
+  @@id([elementoId, secuencia])
+  @@unique([tipo, eventoId])
+}
+
+enum EstadoMovimientoInterno {
+  ABIERTO
+  CERRADO
+  CANCELADO
+}
+
+enum EstadoDetalleMovimiento {
+  EN_TRANSITO
+  CONFIRMADO
+  CON_NOVEDAD
+  RESUELTO
+}
+
+model MovimientoInterno {
+  id                  String                     @id @default(uuid()) @db.Uuid
+  destinoId           String                     @db.Uuid
+  observacion         String?
+  actorId             String
+  estado              EstadoMovimientoInterno    @default(ABIERTO)
+  creadoEn            DateTime                   @default(now()) @db.Timestamptz(6)
+  cerradoEn           DateTime?                  @db.Timestamptz(6)
+  detalles            MovimientoInternoDetalle[]
+  destino             Ubicacion                  @relation("DestinoMovimiento", fields: [destinoId], references: [id], onDelete: Restrict)
+
+  @@index([estado, creadoEn])
+  @@index([destinoId, estado])
+}
+
+model MovimientoInternoDetalle {
+  id                  String                    @id @default(uuid()) @db.Uuid
+  movimientoId        String                    @db.Uuid
+  elementoId          String                    @db.Uuid
+  origenId            String                    @db.Uuid
+  estado              EstadoDetalleMovimiento   @default(EN_TRANSITO)
+  observacion         String?
+  confirmadoPorId     String?
+  confirmadoEn        DateTime?                 @db.Timestamptz(6)
+  novedad             String?
+  resueltoPorId       String?
+  resueltoEn          DateTime?                 @db.Timestamptz(6)
+  ubicacionFinalId    String?                   @db.Uuid
+  movimiento          MovimientoInterno         @relation(fields: [movimientoId], references: [id], onDelete: Restrict)
+  elemento            Elemento                  @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  origen              Ubicacion                 @relation("OrigenMovimiento", fields: [origenId], references: [id], onDelete: Restrict)
+  ubicacionFinal      Ubicacion?                @relation("FinalMovimiento", fields: [ubicacionFinalId], references: [id], onDelete: Restrict)
+
+  @@unique([movimientoId, elementoId])
+  @@index([elementoId, estado])
+}
+
+model CategoriaBodega {
+  id          String          @id @default(uuid()) @db.Uuid
+  nombre      String          @unique
+  creadaEn    DateTime        @default(now()) @db.Timestamptz(6)
+  insumos     InsumoBodega[]
+}
+
+model InsumoBodega {
+  id                        String           @id @default(uuid()) @db.Uuid
+  categoriaId               String           @db.Uuid
+  nombre                    String
+  marca                     String?
+  presentacion              String
+  factorUnidades            Int
+  existenciasCerradas       Int              @default(0)
+  unidadesSueltas           Int              @default(0)
+  saldoNormalizado          Int              @default(0)
+  inventarioInicialNormalizado Int           @default(0)
+  creadoEn                  DateTime         @default(now()) @db.Timestamptz(6)
+  actualizadoEn             DateTime         @updatedAt @db.Timestamptz(6)
+  categoria                 CategoriaBodega  @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  kardex                    MovimientoBodega[]
+  entregas                  EntregaBodegaDetalle[]
+
+  @@unique([categoriaId, nombre, marca, presentacion])
+  @@index([categoriaId, nombre])
+}
+
+enum TipoMovimientoBodega {
+  INVENTARIO_INICIAL
+  APERTURA
+  REABASTECIMIENTO
+  AJUSTE
+  ENTREGA
+}
+
+model MovimientoBodega {
+  id                    String                @id @default(uuid()) @db.Uuid
+  insumoId              String                @db.Uuid
+  tipo                  TipoMovimientoBodega
+  cerradasDelta         Int                   @default(0)
+  unidadesDelta         Int                   @default(0)
+  saldoNormalizado      Int
+  actorId               String
+  motivo                String?
+  observacion           String?
+  creadoEn              DateTime              @default(now()) @db.Timestamptz(6)
+  insumo                InsumoBodega          @relation(fields: [insumoId], references: [id], onDelete: Restrict)
+
+  @@index([insumoId, creadoEn])
+}
+
+model Ubicacion {
+  antecedentesLai AntecedenteLai[]
+  id                    String                  @id @default(uuid()) @db.Uuid
+  nombre                String
+  tipo                  TipoUbicacion
+  vigenteDesde          DateTime                @default(now()) @db.Timestamptz(6)
+  vigenteHasta          DateTime?               @db.Timestamptz(6)
+  creadoEn              DateTime                @default(now()) @db.Timestamptz(6)
+  actualizadoEn         DateTime                @updatedAt @db.Timestamptz(6)
+  elementosActuales     Elemento[]              @relation("UbicacionActual")
+  asignacionesUbicacion AsignacionUbicacion[]
+  verificaciones        Verificacion[]          @relation("UbicacionObservada")
+  movimientosDestino   MovimientoInterno[]      @relation("DestinoMovimiento")
+  movimientosOrigen    MovimientoInternoDetalle[] @relation("OrigenMovimiento")
+  movimientosFinal     MovimientoInternoDetalle[] @relation("FinalMovimiento")
+
+  @@index([tipo, vigenteHasta])
+}
+
+model AsignacionUbicacion {
+  antecedentesLai AntecedenteLai[]
+  id          String    @id @default(uuid()) @db.Uuid
+  elementoId  String    @db.Uuid
+  ubicacionId String    @db.Uuid
+  fuente      String
+  fuenteId    String
+  actorId     String
+  vigenteDesde DateTime @default(now()) @db.Timestamptz(6)
+  vigenteHasta DateTime? @db.Timestamptz(6)
+  elemento    Elemento  @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  ubicacion   Ubicacion @relation(fields: [ubicacionId], references: [id], onDelete: Restrict)
+
+  @@index([elementoId, vigenteDesde])
+  @@index([ubicacionId, vigenteHasta])
+}
+
+model ProfesorResponsable {
+  id                       String                   @id @default(uuid()) @db.Uuid
+  nombre                   String
+  creadoEn                 DateTime                 @default(now()) @db.Timestamptz(6)
+  actualizadoEn            DateTime                 @updatedAt @db.Timestamptz(6)
+  asignacionesResponsable  AsignacionResponsable[]
+  inventarios              InventarioProfesor[]
+  traspasosEntregados      TraspasoResponsabilidad[] @relation("ProfesorEntregaTraspaso")
+  traspasosRecibidos       TraspasoResponsabilidad[] @relation("ProfesorRecibeTraspaso")
+}
+
+model AsignacionResponsable {
+  id                     String                @id @default(uuid()) @db.Uuid
+  elementoId             String                @db.Uuid
+  profesorResponsableId  String?               @db.Uuid
+  estado                 EstadoResponsabilidad
+  fuente                 String
+  fuenteId               String
+  actorId                String
+  vigenteDesde           DateTime              @default(now()) @db.Timestamptz(6)
+  vigenteHasta           DateTime?             @db.Timestamptz(6)
+  elemento               Elemento              @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  profesorResponsable    ProfesorResponsable?  @relation(fields: [profesorResponsableId], references: [id], onDelete: Restrict)
+
+  @@index([elementoId, vigenteDesde])
+  @@index([profesorResponsableId, vigenteHasta])
+}
+
+model InventarioProfesor {
+  id                     String               @id @default(uuid()) @db.Uuid
+  profesorResponsableId  String               @db.Uuid
+  version                Int
+  referenciaArchivo      String
+  archivoOriginalId      String?              @db.Uuid
+  fechaFuente            DateTime             @db.Timestamptz(6)
+  fechaCarga             DateTime             @default(now()) @db.Timestamptz(6)
+  autorId                String
+  vigenteHasta           DateTime?            @db.Timestamptz(6)
+  profesorResponsable    ProfesorResponsable  @relation(fields: [profesorResponsableId], references: [id], onDelete: Restrict)
+  archivoOriginal        ArchivoAlmacenado?   @relation("InventarioOriginal", fields: [archivoOriginalId], references: [id], onDelete: Restrict)
+  filas                  FilaInventarioProfesor[]
+  borradorOrigen BorradorInventarioProfesor?
+
+  @@unique([profesorResponsableId, version])
+  @@index([profesorResponsableId, vigenteHasta])
+  @@index([archivoOriginalId])
+}
+
+model BorradorInventarioProfesor {
+  id String @id @default(uuid()) @db.Uuid
+  importacionId String @unique @db.Uuid
+  importacion Importacion @relation(fields: [importacionId], references: [id], onDelete: Restrict)
+  inventarioPublicadoId String? @unique @db.Uuid
+  inventarioPublicado InventarioProfesor? @relation(fields: [inventarioPublicadoId], references: [id], onDelete: Restrict)
+  creadoEn DateTime @default(now()) @db.Timestamptz(6)
+  publicadoEn DateTime? @db.Timestamptz(6)
+}
+
+model FilaInventarioProfesor {
+  id                    String              @id @default(uuid()) @db.Uuid
+  inventarioProfesorId  String              @db.Uuid
+  numeroFila            Int
+  placa                 String?
+  placaNormalizada       String?
+  descripcionLiteral    String
+  datosFuente           Json?
+  inventarioProfesor    InventarioProfesor  @relation(fields: [inventarioProfesorId], references: [id], onDelete: Restrict)
+
+  @@unique([inventarioProfesorId, numeroFila])
+  @@index([placaNormalizada])
+}
+
+model EstadoHistoricoElemento {
+  id                    String                @id @default(uuid()) @db.Uuid
+  elementoId            String                @db.Uuid
+  estadoAdministrativo  EstadoAdministrativo
+  estadoOperativo       EstadoOperativo
+  estadoObsolescencia   EstadoObsolescencia
+  estadoUbicacion       EstadoUbicacion
+  estadoResponsabilidad EstadoResponsabilidad
+  fuente                String
+  fuenteId              String
+  actorId               String
+  registradoEn          DateTime              @default(now()) @db.Timestamptz(6)
+  elemento              Elemento              @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+
+  @@index([elementoId, registradoEn])
+}
+
+model Observacion {
+  id              String    @id @default(uuid()) @db.Uuid
+  elementoId      String    @db.Uuid
+  texto           String
+  procesoOrigenId String?
+  actorId         String
+  creadoEn        DateTime  @default(now()) @db.Timestamptz(6)
+  elemento        Elemento  @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+
+  @@index([elementoId, creadoEn])
+  @@index([procesoOrigenId])
+}
+
+model Evidencia {
+  id                      String         @id @default(uuid()) @db.Uuid
+  elementoId              String         @db.Uuid
+  verificacionId          String?        @db.Uuid
+  mantenimientoId         String?        @db.Uuid
+  procesoOrigenId         String?
+  referenciaAlmacenamiento String
+  archivoAlmacenadoId      String?        @db.Uuid
+  nombre                  String
+  mime                    String
+  actorId                 String
+  creadoEn                DateTime       @default(now()) @db.Timestamptz(6)
+  elemento                Elemento       @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  verificacion            Verificacion?  @relation(fields: [verificacionId], references: [id], onDelete: Restrict)
+  mantenimiento           Mantenimiento? @relation(fields: [mantenimientoId], references: [id], onDelete: Restrict)
+  archivoAlmacenado       ArchivoAlmacenado? @relation("EvidenciaArchivo", fields: [archivoAlmacenadoId], references: [id], onDelete: Restrict)
+
+  @@index([elementoId, creadoEn])
+  @@index([procesoOrigenId])
+  @@index([archivoAlmacenadoId])
+}
+
+model Verificacion {
+  id                    String                @id @default(uuid()) @db.Uuid
+  elementoId            String                @db.Uuid
+  ubicacionObservadaId  String                @db.Uuid
+  estadoAdministrativo  EstadoAdministrativo
+  estadoOperativo       EstadoOperativo
+  estadoObsolescencia   EstadoObsolescencia
+  estadoUbicacion       EstadoUbicacion
+  estadoResponsabilidad EstadoResponsabilidad
+  observacion           String?
+  actorId               String
+  verificadaEn          DateTime              @default(now()) @db.Timestamptz(6)
+  elemento              Elemento              @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  ubicacionObservada    Ubicacion             @relation("UbicacionObservada", fields: [ubicacionObservadaId], references: [id], onDelete: Restrict)
+  evidencias            Evidencia[]
+
+  @@index([elementoId, verificadaEn])
+  @@index([ubicacionObservadaId])
+}
+
+model GrupoElementosSimilares {
+  id          String      @id @default(uuid()) @db.Uuid
+  nombre      String
+  creadoEn    DateTime    @default(now()) @db.Timestamptz(6)
+  elementos   Elemento[]
+  fotografias Fotografia[]
+}
+
+model Fotografia {
+  id                       String                  @id @default(uuid()) @db.Uuid
+  grupoElementosSimilaresId String                 @db.Uuid
+  referenciaAlmacenamiento String
+  archivoAlmacenadoId       String?                 @db.Uuid
+  nombre                   String
+  mime                     String
+  actorId                  String
+  creadaEn                 DateTime                @default(now()) @db.Timestamptz(6)
+  grupoElementosSimilares  GrupoElementosSimilares @relation(fields: [grupoElementosSimilaresId], references: [id], onDelete: Restrict)
+  archivoAlmacenado         ArchivoAlmacenado?      @relation("FotografiaArchivo", fields: [archivoAlmacenadoId], references: [id], onDelete: Restrict)
+
+  @@index([grupoElementosSimilaresId])
+  @@unique([grupoElementosSimilaresId, archivoAlmacenadoId])
+}
+
+model HojaVida {
+  id              String    @id @default(uuid()) @db.Uuid
+  elementoId      String    @unique @db.Uuid
+  datosTecnicos   Json?
+  creadaEn        DateTime  @default(now()) @db.Timestamptz(6)
+  actualizadoEn   DateTime  @updatedAt @db.Timestamptz(6)
+  elemento        Elemento  @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+}
+
+model Mantenimiento {
+  id                       String          @id @default(uuid()) @db.Uuid
+  elementoId               String          @db.Uuid
+  tipo                     String
+  descripcion              String
+  responsable              String
+  resultado                String?
+  estadoOperativoResultante EstadoOperativo?
+  realizadoEn              DateTime        @db.Timestamptz(6)
+  creadoEn                 DateTime        @default(now()) @db.Timestamptz(6)
+  elemento                 Elemento        @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  evidencias               Evidencia[]
+
+  @@index([elementoId, realizadoEn])
+}
+
+enum EstadoTraspasoResponsabilidad {
+  PENDIENTE
+  DOCUMENTO_GENERADO
+  EVIDENCIA_CARGADA
+  APLICADO
+}
+
+model TraspasoResponsabilidad {
+  id                   String                         @id @default(uuid()) @db.Uuid
+  profesorEntregaId    String                         @db.Uuid
+  profesorRecibeId     String                         @db.Uuid
+  estado               EstadoTraspasoResponsabilidad @default(PENDIENTE)
+  observacion          String?
+  documentoGeneradoEn  DateTime?                      @db.Timestamptz(6)
+  evidenciaFirmadaId   String?                        @unique @db.Uuid
+  fechaEfectivaFirmada DateTime?                      @db.Timestamptz(6)
+  aplicadoEn           DateTime?                      @db.Timestamptz(6)
+  actorId              String
+  creadoEn             DateTime                       @default(now()) @db.Timestamptz(6)
+  profesorEntrega      ProfesorResponsable            @relation("ProfesorEntregaTraspaso", fields: [profesorEntregaId], references: [id], onDelete: Restrict)
+  profesorRecibe       ProfesorResponsable            @relation("ProfesorRecibeTraspaso", fields: [profesorRecibeId], references: [id], onDelete: Restrict)
+  evidenciaFirmada     ArchivoAlmacenado?             @relation("EvidenciaTraspaso", fields: [evidenciaFirmadaId], references: [id], onDelete: Restrict)
+  detalles             TraspasoResponsabilidadDetalle[]
+
+  @@index([estado, creadoEn])
+  @@index([profesorEntregaId, estado])
+  @@index([profesorRecibeId, estado])
+}
+
+model TraspasoResponsabilidadDetalle {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  traspasoId            String                   @db.Uuid
+  elementoId            String                   @db.Uuid
+  responsableAnteriorId String?                  @db.Uuid
+  traspaso              TraspasoResponsabilidad  @relation(fields: [traspasoId], references: [id], onDelete: Restrict)
+  elemento              Elemento                 @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+
+  @@unique([traspasoId, elementoId])
+  @@index([elementoId])
+}
+
+enum EstadoBaja {
+  PENDIENTE
+  DOCUMENTO_GENERADO
+  EVIDENCIA_CARGADA
+  APLICADA
+}
+
+model Baja {
+  id                 String      @id @default(uuid()) @db.Uuid
+  estado             EstadoBaja  @default(PENDIENTE)
+  motivo             String
+  observacion        String?
+  evidenciaId        String?     @unique @db.Uuid
+  documentoGeneradoEn DateTime?  @db.Timestamptz(6)
+  aplicadoEn         DateTime?   @db.Timestamptz(6)
+  actorId            String
+  creadoEn           DateTime    @default(now()) @db.Timestamptz(6)
+  evidencia          ArchivoAlmacenado? @relation("EvidenciaBaja", fields: [evidenciaId], references: [id], onDelete: Restrict)
+  detalles           BajaDetalle[]
+
+  @@index([estado, creadoEn])
+}
+
+model BajaDetalle {
+  id         String   @id @default(uuid()) @db.Uuid
+  bajaId     String   @db.Uuid
+  elementoId String   @db.Uuid
+  baja       Baja     @relation(fields: [bajaId], references: [id], onDelete: Restrict)
+  elemento   Elemento @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  @@unique([bajaId, elementoId])
+}
+
+enum EstadoEntregaBodega {
+  PENDIENTE
+  CONFIRMADA
+  CON_NOVEDAD
+}
+
+model EntregaBodega {
+  id          String               @id @default(uuid()) @db.Uuid
+  estado      EstadoEntregaBodega  @default(PENDIENTE)
+  receptorId  String?
+  receptorNombre String
+  receptorIdentificacion String?
+  receptorDependencia String?
+  receptorContacto String?
+  observacion String?
+  actorId     String
+  creadaEn    DateTime             @default(now()) @db.Timestamptz(6)
+  confirmadaEn DateTime?
+  detalles    EntregaBodegaDetalle[]
+  @@index([estado, creadaEn])
+}
+
+model EntregaBodegaDetalle {
+  id          String        @id @default(uuid()) @db.Uuid
+  entregaId   String        @db.Uuid
+  insumoId    String        @db.Uuid
+  solicitada  Int
+  entregada   Int?
+  observacion String?
+  entrega     EntregaBodega @relation(fields: [entregaId], references: [id], onDelete: Restrict)
+  insumo      InsumoBodega  @relation(fields: [insumoId], references: [id], onDelete: Restrict)
+  @@unique([entregaId, insumoId])
+}
+
+// Instantánea documental: no se almacena en parámetros de Jobs limitados a 64 KiB.
+model GeneracionLai {
+  trabajoId String @id @db.Uuid
+  trabajo Trabajo @relation(fields: [trabajoId], references: [id], onDelete: Restrict)
+  instantanea Json
+  plantillaTipo String
+  plantillaVersion String
+  plantillaSha256 String @db.VarChar(64)
+  creadoEn DateTime @default(now()) @db.Timestamptz(6)
+  generadoEn DateTime? @db.Timestamptz(6)
+}
+
+/// Versiones inmutables de plantillas; se retiran mediante vigencia, nunca se sobrescriben.
+model PlantillaDocumento {
+  generaciones GeneracionDocumento[]
+  id String @id @default(uuid()) @db.Uuid
+  tipo String
+  codigoInstitucional String
+  version String
+  formato String
+  archivoId String @db.Uuid
+  archivo ArchivoAlmacenado @relation(fields: [archivoId], references: [id], onDelete: Restrict)
+  vigenteDesde DateTime @db.Timestamptz(6)
+  vigenteHasta DateTime? @db.Timestamptz(6)
+  aprobacionInstitucional Boolean @default(false)
+  creadoPor String
+  creadoEn DateTime @default(now()) @db.Timestamptz(6)
+  @@unique([tipo, version])
+  @@index([tipo, vigenteDesde])
+}
+
+
+model GeneracionDocumento {
+  id String @id @default(uuid()) @db.Uuid
+  trabajoId String @unique @db.Uuid
+  trabajo Trabajo @relation(fields: [trabajoId], references: [id], onDelete: Restrict)
+  tipo String
+  plantillaId String? @db.Uuid
+  plantilla PlantillaDocumento? @relation(fields: [plantillaId], references: [id], onDelete: Restrict)
+  instantanea Json
+  filtros Json
+  elementosIncluidos Json
+  ambitos Json
+  generadoEn DateTime? @db.Timestamptz(6)
+  creadoEn DateTime @default(now()) @db.Timestamptz(6)
+  @@index([tipo, creadoEn])
+}
+
+
+/// Evidencia del levantamiento; la fecha fuente, efectiva y de incorporación son distintas.
+model AntecedenteLai {
+  id String @id @default(uuid()) @db.Uuid
+  registroId String @unique @db.Uuid
+  registro RegistroImportacion @relation(fields: [registroId], references: [id], onDelete: Restrict)
+  archivoId String @db.Uuid
+  archivo ArchivoAlmacenado @relation("LaiArchivoOriginal", fields: [archivoId], references: [id], onDelete: Restrict)
+  respaldoId String? @db.Uuid
+  respaldo ArchivoAlmacenado? @relation("LaiArchivoRespaldo", fields: [respaldoId], references: [id], onDelete: Restrict)
+  elementoId String @db.Uuid
+  elemento Elemento @relation(fields: [elementoId], references: [id], onDelete: Restrict)
+  ubicacionId String @db.Uuid
+  ubicacion Ubicacion @relation(fields: [ubicacionId], references: [id], onDelete: Restrict)
+  asignacionId String? @db.Uuid
+  asignacion AsignacionUbicacion? @relation(fields: [asignacionId], references: [id], onDelete: Restrict)
+  huellaFuente String @db.VarChar(64)
+  hoja String
+  fila Int
+  versionAdaptador String
+  fechaFuente DateTime @db.Timestamptz(6)
+  fechaEfectiva DateTime @db.Timestamptz(6)
+  procedencia Json
+  revision Json
+  creadoPor String
+  creadoEn DateTime @default(now()) @db.Timestamptz(6)
+  @@unique([huellaFuente, hoja, fila])
+  @@index([elementoId, fechaEfectiva])
+  @@index([ubicacionId])
+}

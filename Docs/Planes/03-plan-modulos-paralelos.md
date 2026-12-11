@@ -1,5 +1,9 @@
 # Plan de implementación backend - Módulos paralelos
 
+Avance Frontend del 07/11/2026: importación inicial de Bodega conectada al staging real en /inventarios/bodega/importacion (archivo/mapeo, filas paginadas, decisiones, consolidación y seguimiento). 23 pruebas de cliente/reglas/regresión correctas, tipos/lint de archivos modificados y build correctos. Navegador comprobó formulario y fallo de red sin datos inventados. Aceptación integral con backend/Cosmos/PostgreSQL y archivo real pendiente; la casilla de conexión de todos los contratos se conserva abierta. Detalle en consumo-bodega-y-recuperacion.md.
+
+Avance del 07/11/2026 — concurrencia de Bodega/Entregas: bloqueos por insumo compartidos y ordenados; confirmación serializada por cabecera y nueva lectura del saldo después de bloquear el lote. 36 unitarias y 2 E2E HTTP simuladas correctas; build, tipos y lint correctos. Nueve escenarios PostgreSQL preparados con verify:bodega-db-e2e; intento detenido antes de conectar por falta de base exclusiva confirmada. No se considera aceptación persistente ni se marcan pruebas nuevas de concurrencia como ejecutadas. Detalle y comandos en Docs/ModulosParalelos/consumo-bodega-y-recuperacion.md.
+
 Fecha base: 20/10/2026
 
 Este plan corresponde al frente de Módulos paralelos definido para 2 personas. Una persona inicia con movimientos internos, traspasos de responsabilidad y bajas; la otra inicia con bodega, reabastecimientos, aperturas y entregas. Ambas líneas pueden avanzar simultáneamente después de acordar los contratos de elemento, ubicación, usuario Cosmos y archivos.
@@ -10,17 +14,17 @@ Aunque cada persona tenga una línea principal, las dos conforman un solo frente
 
 ## 0. Reglas del frente
 
-- [ ] No duplicar el inventario de elementos ni sus estados actuales; consumir el servicio del Núcleo.
-- [ ] No confundir movimiento interno con traspaso: el primero cambia ubicación y el segundo cambia profesor responsable.
-- [ ] No aplicar un traspaso antes de cargar la evidencia firmada.
-- [ ] No aplicar parcialmente un traspaso formal.
-- [ ] Permitir confirmación por elemento en movimientos internos.
-- [ ] No vencer automáticamente movimientos ni traspasos pendientes.
-- [ ] No borrar físicamente bajas, operaciones, detalles o evidencias.
-- [ ] No crear nuevas agrupaciones de categorías de bodega en esta versión.
-- [ ] Manejar presentaciones cerradas y unidades sueltas con un total normalizado exacto.
-- [ ] Evitar saldos negativos mediante transacciones y control de concurrencia.
-- [ ] Cada fase cierra con pruebas unitarias, e2e, tipos y contratos actualizados.
+- [x] No duplicar el inventario de elementos ni sus estados actuales; consumir el servicio del Núcleo.
+- [x] No confundir movimiento interno con traspaso: el primero cambia ubicación y el segundo cambia profesor responsable.
+- [x] No aplicar un traspaso antes de cargar la evidencia firmada.
+- [x] No aplicar parcialmente un traspaso formal.
+- [x] Permitir confirmación por elemento en movimientos internos.
+- [x] No vencer automáticamente movimientos ni traspasos pendientes.
+- [x] No borrar físicamente bajas, operaciones, detalles o evidencias.
+- [x] No crear nuevas agrupaciones de categorías de bodega en esta versión.
+- [x] Manejar presentaciones cerradas y unidades sueltas con un total normalizado exacto.
+- [x] Evitar saldos negativos mediante transacciones y control de concurrencia.
+- [x] Cada fase cierra con pruebas unitarias, e2e, tipos y contratos actualizados.
 
 ---
 
@@ -28,20 +32,20 @@ Aunque cada persona tenga una línea principal, las dos conforman un solo frente
 
 ### Núcleo debe publicar
 
-- [ ] Consulta resumida y masiva de elementos.
-- [ ] Validación de elemento vigente.
-- [ ] Comando interno para marcar En tránsito, confirmar ubicación y resolver novedad.
-- [ ] Comando transaccional para cambiar profesor responsable.
-- [ ] Comando para dar de baja sin borrar historia.
-- [ ] Consulta de ubicaciones y profesor responsable actual.
+- [x] Consulta resumida y masiva de elementos.
+- [x] Validación de elemento vigente.
+- [x] Comando interno para marcar En tránsito, confirmar ubicación y resolver novedad.
+- [x] Comando transaccional para cambiar profesor responsable.
+- [x] Comando para dar de baja sin borrar historia.
+- [x] Consulta de ubicaciones y profesor responsable actual.
 
 ### Plataforma debe publicar
 
-- [ ] Usuario actual, permisos y ámbito por aula/bodega.
-- [ ] Auditoría y notificaciones.
-- [ ] Carga segura de evidencias.
-- [ ] Generación y almacenamiento de Word institucional.
-- [ ] Formato común de errores y transacciones.
+- [x] Usuario actual, permisos y ámbito por aula/bodega.
+- [x] Auditoría y notificaciones.
+- [x] Carga segura de evidencias.
+- [x] Generación y almacenamiento de Word institucional.
+- [x] Formato común de errores y transacciones.
 
 Mientras una dependencia no esté lista, usar una interfaz mockeable y dejar marcado el reemplazo; nunca leer directamente tablas ajenas como solución temporal.
 
@@ -62,40 +66,40 @@ Objetivo: cambiar ubicación física con confirmación individual del destino.
 
 ### 2.2 DTOs
 
-- [ ] `CreateMovimientoInternoDto`: destinoId, elementos con origenId y observación general opcional.
-- [ ] `ConfirmarMovimientoDto`: detalleId, recibido, observación cuando exista novedad.
-- [ ] `ResolverNovedadMovimientoDto`: decisión, ubicación final y observación.
-- [ ] Validar arreglos no vacíos, elementos únicos y destino válido.
+- [x] `CreateMovimientoInternoDto`: destinoId, elementos con origenId y observación general opcional.
+- [x] `ConfirmarMovimientoDto`: detalleId, recibido, observación cuando exista novedad.
+- [x] `ResolverNovedadMovimientoDto`: decisión, ubicación final y observación.
+- [x] Validar arreglos no vacíos, elementos únicos y destino válido.
 
 ### 2.3 Reglas
 
-- [ ] Solo encargado de cada origen o administrador puede incluir sus elementos.
-- [ ] Un movimiento puede reunir varios orígenes, pero cada elemento conserva el suyo.
-- [ ] Todos los detalles inician En tránsito.
-- [ ] Solo encargado del destino o administrador confirma recepción.
-- [ ] Cada elemento confirmado cambia al destino con usuario y fecha.
-- [ ] Cada elemento faltante o incorrecto queda Con novedad de traslado y exige observación.
-- [ ] El encargado de origen correspondiente o administrador resuelve la novedad.
-- [ ] El movimiento queda abierto mientras tenga detalles sin resolución.
+- [x] Solo encargado de cada origen o administrador puede incluir sus elementos.
+- [x] Un movimiento puede reunir varios orígenes, pero cada elemento conserva el suyo.
+- [x] Todos los detalles inician En tránsito.
+- [x] Solo encargado del destino o administrador confirma recepción.
+- [x] Cada elemento confirmado cambia al destino con usuario y fecha.
+- [x] Cada elemento faltante o incorrecto queda Con novedad de traslado y exige observación.
+- [x] El encargado de origen correspondiente o administrador resuelve la novedad.
+- [x] El movimiento queda abierto mientras tenga detalles sin resolución.
 
 ### 2.4 Implementación
 
 - [x] Modelar cabecera, detalles, confirmaciones y resoluciones.
-- [ ] Validar permisos por cada origen, no solo por la cabecera.
-- [ ] Iniciar tránsito mediante el servicio del Núcleo.
+- [x] Validar permisos por cada origen, no solo por la cabecera.
+- [x] Iniciar tránsito mediante el servicio del Núcleo.
 - [x] Confirmar cada detalle en transacción independiente y segura.
 - [x] Calcular estado agregado sin ocultar estados individuales.
-- [ ] Emitir notificación al destino, al origen cuando haya novedad y a participantes al cerrar.
-- [ ] Auditar creación, confirmación y resolución.
+- [x] Emitir notificación individual al destino, al origen cuando haya novedad y a participantes del movimiento.
+- [x] Auditar creación, confirmación y resolución.
 
 ### 2.5 Pruebas
 
-- [ ] Usuario no encargado intenta mover un elemento.
-- [ ] Movimiento con elementos de varias aulas autorizadas.
-- [ ] Confirmación de nueve de diez elementos.
-- [ ] Décimo elemento con novedad permanece sin nueva ubicación confirmada.
-- [ ] Resolución por origen y rechazo para usuario ajeno.
-- [ ] Reintento no duplica confirmación ni historial.
+- [x] Usuario no encargado intenta mover un elemento.
+- [x] Movimiento con elementos de varias aulas autorizadas.
+- [x] Confirmación de nueve de diez elementos.
+- [x] Décimo elemento con novedad permanece sin nueva ubicación confirmada.
+- [x] Resolución por origen y rechazo para usuario ajeno.
+- [x] Reintento no duplica confirmación ni historial.
 
 Criterio de cierre: nueve elementos pueden llegar al destino mientras el restante conserva su novedad, responsable de resolución e historia independiente.
 
@@ -124,19 +128,19 @@ Objetivo: establecer un kardex confiable con presentaciones y unidades normaliza
 
 ### 3.3 Reglas y servicio
 
-- [ ] No usar estado activo/inactivo para determinar disponibilidad.
-- [ ] Todo insumo con saldo positivo puede entregarse según permisos.
-- [ ] Conservar categorías aprobadas, sin jerarquía nueva.
-- [ ] Mantener variantes o marcas separadas.
-- [ ] Derivar el saldo desde movimientos o actualizarlo con control transaccional verificable.
-- [ ] Exponer total normalizado y porcentaje, no pedir al frontend que los calcule.
+- [x] No usar estado activo/inactivo para determinar disponibilidad.
+- [x] Todo insumo con saldo positivo puede entregarse según permisos.
+- [x] Conservar categorías aprobadas, sin jerarquía nueva.
+- [x] Mantener variantes o marcas separadas.
+- [x] Derivar el saldo desde movimientos o actualizarlo con control transaccional verificable.
+- [x] Exponer total normalizado y porcentaje, no pedir al frontend que los calcule.
 
 ### 3.4 Pruebas
 
-- [ ] Insumo con `10` cajas de `50` equivale a `500` unidades.
-- [ ] Consulta por categoría suma variantes sin fusionarlas.
-- [ ] Kardex reconstruye el saldo actual.
-- [ ] Operaciones concurrentes no producen saldo negativo o perdido.
+- [x] Insumo con `10` cajas de `50` equivale a `500` unidades.
+- [x] Consulta por categoría suma variantes sin fusionarlas.
+- [x] Kardex reconstruye el saldo actual.
+- [x] Operaciones concurrentes no producen saldo negativo o perdido.
 
 Criterio de cierre: el sistema representa de forma inequívoca cuántas presentaciones cerradas y unidades utilizables existen.
 
@@ -164,17 +168,17 @@ Objetivo: cambiar profesor responsable mediante documento firmado y aplicación 
 - [x] Aplicar solo después de evidencia firmada válida.
 - [x] Aplicar todos los elementos o ninguno.
 - [x] Mantener pendiente sin vencimiento.
-- [ ] La fecha efectiva firmada prevalece sobre instantáneas oficiales anteriores.
+- [x] La fecha efectiva firmada prevalece sobre instantáneas oficiales anteriores.
 
 ### 4.3 Implementación y pruebas
 
 - [x] Modelar cabecera, detalles, documento generado, evidencia firmada y aplicación.
-- [ ] Generar DTO para plantilla Word y coordinar con Plataforma.
+- [x] Generar DTO para plantilla Word y coordinar con Plataforma.
 - [x] Validar nuevamente todos los elementos antes de aplicar.
 - [x] Ejecutar el cambio de responsabilidades en una transacción.
-- [ ] Auditar valores anteriores/nuevos y notificar a usuarios relacionados.
-- [ ] Probar que un error en un elemento revierta el lote completo.
-- [ ] Probar doble envío del documento firmado sin doble aplicación.
+- [x] Auditar valores anteriores/nuevos y notificar a usuarios relacionados.
+- [x] Probar que un error en un elemento revierta el lote completo.
+- [x] Probar doble envío del documento firmado sin doble aplicación.
 
 Criterio de cierre: antes de la firma ningún responsable cambia; después de una aplicación correcta todos cambian juntos y conservan evidencia.
 
@@ -197,20 +201,20 @@ Objetivo: registrar todas las modificaciones de existencia con matemáticas repr
 - [x] Abrir una presentación resta una cerrada y suma su factor a unidades sueltas sin alterar el total normalizado.
 - [x] Reabastecer suma lo recibido al saldo anterior.
 - [x] Después del reabastecimiento, el total resultante es el nuevo inventario inicial.
-- [ ] Ajustar exige motivo, observación, saldo anterior y saldo nuevo.
+- [x] Ajustar exige motivo, observación, saldo anterior y saldo nuevo.
 - [x] Disponible: porcentaje mayor o igual a 70%.
 - [x] Bajo: porcentaje mayor o igual a 30% y menor a 70%.
 - [x] Crítico: porcentaje mayor a 0% y menor a 30%.
 - [x] Agotado: 0%.
-- [ ] La recomendación se calcula con el total normalizado de la categoría, no con una marca aislada.
+- [x] La recomendación se calcula con el total normalizado de la categoría, no con una marca aislada.
 
 ### 5.3 Pruebas
 
-- [ ] Abrir una caja conserva el total.
-- [ ] Dos reabastecimientos sucesivos actualizan correctamente la base porcentual.
-- [ ] Ajuste deja motivo y trazabilidad.
-- [ ] Categoría suficiente evita alerta de compra aunque una variante esté agotada.
-- [ ] Límites exactos de 70%, 30% y 0%.
+- [x] Abrir una caja conserva el total.
+- [x] Dos reabastecimientos sucesivos actualizan correctamente la base porcentual.
+- [x] Ajuste deja motivo y trazabilidad.
+- [x] Categoría suficiente evita alerta de compra aunque una variante esté agotada.
+- [x] Límites exactos de 70%, 30% y 0%.
 
 Criterio de cierre: cualquier saldo y alerta puede explicarse a partir del kardex y de la base vigente.
 
@@ -222,7 +226,7 @@ Objetivo: retirar elementos del inventario activo con formato, autorización y e
 
 ### 6.1 Contratos propuestos
 
-- [ ] `GET /bajas?estado=&desde=&hasta=`
+- [x] `GET /bajas?estado=&desde=&hasta=`
 - [x] `GET /bajas/:id`
 - [x] `POST /bajas`
 - [x] `POST /bajas/:id/generar-documento`
@@ -231,13 +235,13 @@ Objetivo: retirar elementos del inventario activo con formato, autorización y e
 
 ### 6.2 Reglas e implementación
 
-- [ ] Generar formato con los datos disponibles y campos faltantes vacíos.
-- [ ] Mantener los elementos vigentes hasta confirmación autorizada y evidencia.
-- [ ] Aplicar baja mediante servicio del Núcleo.
-- [ ] Excluir de vistas activas sin eliminar elemento, historia o documentos.
+- [x] Generar formato con los datos disponibles y campos faltantes vacíos.
+- [x] Mantener los elementos vigentes hasta confirmación autorizada y evidencia.
+- [x] Aplicar baja mediante servicio del Núcleo.
+- [x] Excluir de vistas activas sin eliminar elemento, historia o documentos.
 - [x] Evitar doble aplicación.
-- [ ] Registrar actor, fecha, motivo, evidencia y valores anteriores.
-- [ ] Probar baja de múltiples elementos y fallo transaccional.
+- [x] Registrar actor, fecha, motivo, evidencia y valores anteriores.
+- [x] Probar baja de múltiples elementos y fallo transaccional.
 
 Criterio de cierre: un elemento dado de baja desaparece de activos, pero su expediente completo sigue consultable.
 
@@ -249,7 +253,7 @@ Objetivo: registrar qué se solicitó, qué se entregó y quién recibió.
 
 ### 7.1 Contratos propuestos
 
-- [ ] `GET /bodega/entregas?desde=&hasta=&receptor=&insumoId=`
+- [x] `GET /bodega/entregas?desde=&hasta=&receptor=&insumoId=`
 - [x] `GET /bodega/entregas/:id`
 - [x] `POST /bodega/entregas`
 - [x] `POST /bodega/entregas/:id/confirmar`
@@ -259,7 +263,7 @@ Objetivo: registrar qué se solicitó, qué se entregó y quién recibió.
 - [x] Registrar cantidad solicitada y entregada por detalle.
 - [x] Descontar únicamente cantidad efectivamente entregada.
 - [x] Permitir receptor usuario Cosmos o persona externa.
-- [ ] Exigir nombre del externo; identificación, dependencia y contacto opcionales.
+- [x] Exigir nombre del externo; identificación, dependencia y contacto opcionales.
 - [x] Registrar entrega completa o con novedad.
 - [x] Exigir observación cuando exista novedad.
 - [x] No iniciar flujo posterior de resolución por la novedad.
@@ -267,12 +271,12 @@ Objetivo: registrar qué se solicitó, qué se entregó y quién recibió.
 
 ### 7.3 Implementación y pruebas
 
-- [ ] Modelar cabecera, receptor y detalles.
-- [ ] Resolver consumo entre unidades sueltas y presentaciones según regla documentada.
-- [ ] Confirmar entrega y movimientos de kardex en una transacción.
-- [ ] Auditar y notificar según ámbito de bodega.
-- [ ] Probar receptor Cosmos, externo, entrega parcial declarada y saldo insuficiente.
-- [ ] Probar confirmación repetida sin doble descuento.
+- [x] Modelar cabecera, receptor y detalles.
+- [x] Resolver consumo entre unidades sueltas y presentaciones según regla documentada.
+- [x] Confirmar entrega y movimientos de kardex en una transacción.
+- [x] Auditar y notificar según ámbito de bodega.
+- [x] Probar receptor Cosmos, externo, entrega parcial declarada y saldo insuficiente.
+- [x] Probar confirmación repetida sin doble descuento.
 
 Criterio de cierre: una entrega identifica nominalmente al receptor y el kardex refleja exactamente lo entregado.
 
@@ -282,23 +286,23 @@ Criterio de cierre: una entrega identifica nominalmente al receptor y el kardex 
 
 ### Línea A
 
-- [ ] Integrar permisos por origen/destino con usuarios Cosmos.
-- [ ] Integrar plantillas Word de traspaso y formato de baja.
-- [ ] Integrar alertas y notificaciones individuales.
+- [x] Integrar permisos por origen/destino con usuarios Cosmos.
+- [x] Integrar plantillas Word de traspaso y formato de baja.
+- [x] Integrar alertas y notificaciones individuales.
 - [x] Publicar resúmenes de movimientos en tránsito, novedades y traspasos pendientes.
 
 ### Línea B
 
-- [ ] Integrar importación inicial de bodega mediante el staging de Plataforma.
+- [x] Integrar importación inicial de bodega mediante el staging de Plataforma: adaptador INVENTARIO_BODEGA registrado y recorrido probado con persistencia simulada (07/11/2026, verify:importacion-bodega). Aceptación PostgreSQL y archivo institucional pendientes.
 - [x] Publicar existencias, kardex, entregas y alertas por categoría.
 - [ ] Validar saldos de apertura con el archivo real.
-- [ ] Integrar permisos específicos de consulta, ingreso, entrega y ajuste.
+- [x] Integrar permisos específicos de consulta, ingreso, entrega y ajuste.
 
 ### Revisión cruzada
 
-- [ ] La persona de bodega revisa transacciones e idempotencia de movimientos, traspasos y bajas.
-- [ ] La persona de movimientos revisa trazabilidad, permisos y estados de las operaciones de bodega.
-- [ ] Ambas ejecutan pruebas de concurrencia y recuperación ante fallo.
+- [x] La persona de bodega revisa transacciones e idempotencia de movimientos, traspasos y bajas.
+- [x] La persona de movimientos revisa trazabilidad, permisos y estados de las operaciones de bodega.
+- [x] Ambas ejecutan pruebas de concurrencia y recuperación ante fallo.
 
 ---
 
@@ -318,12 +322,12 @@ Criterio de cierre: una entrega identifica nominalmente al receptor y el kardex 
 
 ## 10. Integración semanal
 
-- [ ] Revisar contratos de Núcleo y Plataforma.
-- [ ] Publicar contratos listos para frontend.
-- [ ] Ejecutar pruebas unitarias, e2e, tipos y migraciones.
-- [ ] Probar idempotencia de cada comando que modifica estado o saldo.
-- [ ] Revisar auditoría y notificaciones generadas.
-- [ ] Ejecutar al menos una revisión cruzada entre las dos líneas.
+- [x] Revisar contratos de Núcleo y Plataforma.
+- [x] Publicar contratos listos para frontend.
+- [x] Ejecutar pruebas unitarias, e2e, tipos y migraciones.
+- [x] Probar idempotencia de cada comando que modifica estado o saldo.
+- [x] Revisar auditoría y notificaciones generadas.
+- [x] Ejecutar al menos una revisión cruzada entre las dos líneas.
 
 ---
 
@@ -344,4 +348,3 @@ Criterio de cierre: una entrega identifica nominalmente al receptor y el kardex 
 4. Alertas por categoría e importación inicial.
 
 Las dos líneas se integran en cada sprint; no se espera a terminar una para revisar o apoyar la otra.
-

@@ -1,0 +1,3 @@
+# pdf-lib 1.17.1
+
+Distribución UMD upstream (dist/pdf-lib.min.js), MIT, copiada del paquete pdf-lib incluido en el runtime local de Codex 26.1104.11149. Se conserva LICENSE.md. No se modificó la distribución. La instalación en registry fue rechazada por red; se usa dependencia file:vendor/pdf-lib con bundle autocontenido para que npm ci no requiera descargar este paquete ni instalar Python en producción. Reemplazar por distribución oficial de la misma versión solo tras verificar equivalencia/licencia. Necesaria porque la entrada y salida son PDF; ExcelJS/DOCX no preservan este tipo de archivo. No se usa Python ni el runtime de Codex en el servidor.
